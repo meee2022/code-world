@@ -3,10 +3,20 @@
   color: var(--ink);
 }
 .premiere {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--wine-shadow);
   color: var(--cream);
+}
+.code-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     url("./code.png") center 52% / cover no-repeat,
-    linear-gradient(105deg, #370718 0%, #490b20 48%, #611327 100%);
+    linear-gradient(105deg, #200512 0%, #39091a 48%, var(--wine-shadow) 100%);
   background-blend-mode: screen, normal;
 }
 .premiere > .container {
@@ -18,32 +28,21 @@
   width: 45%;
   padding-block: 60px;
 }
-.pitch .location {
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  color: var(--gold-light);
-  font-weight: 700;
-}
-.location:before {
-  content: "";
-  width: 42px;
-  height: 1px;
-  background: currentColor;
-}
 .pitch h1 {
   font-size: clamp(56px, 6.1vw, 94px);
   line-height: 1.15;
   font-weight: 900;
-  margin: 24px 0 14px;
+  margin: 0 0 18px;
   color: var(--cream);
+}
+.pitch .gold-word {
+  color: var(--champagne);
 }
 .pitch h1 + p {
   max-width: 490px;
   font-size: clamp(18px, 1.45vw, 22px);
   line-height: 1.85;
-  color: #e9d7cf;
+  color: #f5e5df;
 }
 .watch,
 .watch button,
@@ -148,7 +147,7 @@ body:has(.cinema dialog[open]) {
   .pitch {
     width: 48%;
   }
-  .premiere {
+  .code-scene {
     background-position:
       left center,
       center;
@@ -165,11 +164,11 @@ body:has(.cinema dialog[open]) {
   }
 }
 @media (max-width: 850px) {
-  .premiere {
+  .code-scene {
     background:
-      linear-gradient(var(--maroon-dark) 0%, transparent 22%) bottom center /
+      linear-gradient(var(--wine-shadow) 0%, transparent 22%) bottom center /
         100% 80.5vw no-repeat,
-      url("./code.png") left bottom / 143% auto no-repeat var(--maroon-dark);
+      url("./code.png") left bottom / 143% auto no-repeat var(--wine-shadow);
     background-blend-mode: normal, screen;
   }
   .premiere > .container {
@@ -183,21 +182,14 @@ body:has(.cinema dialog[open]) {
   }
   .pitch h1 {
     font-size: clamp(46px, 11vw, 74px);
-    margin: 18px 0 10px;
+    margin: 0 0 14px;
   }
   .pitch h1 + p {
     margin: auto;
     font-size: 17px;
   }
-  .pitch .location,
   .watch {
     justify-content: center;
-  }
-  .pitch .location {
-    font-size: 14px;
-  }
-  .location:before {
-    display: none;
   }
   .watch {
     margin-top: 20px;
@@ -227,11 +219,11 @@ body:has(.cinema dialog[open]) {
   }
 }
 @media (max-width: 580px) {
-  .premiere {
+  .code-scene {
     background:
-      linear-gradient(var(--maroon-dark) 0%, transparent 19%) bottom center /
+      linear-gradient(var(--wine-shadow) 0%, transparent 19%) bottom center /
         100% 93vw no-repeat,
-      url("./code.png") left bottom / 165% auto no-repeat var(--maroon-dark);
+      url("./code.png") left bottom / 165% auto no-repeat var(--wine-shadow);
     background-blend-mode: normal, screen;
   }
   .premiere > .container {
@@ -253,4 +245,74 @@ body:has(.cinema dialog[open]) {
   .cinema dialog {
     padding: 8px;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .code-scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 43%, #ffe2a875, transparent 57%);
+    mix-blend-mode: color-dodge;
+    animation: glass-light 2.4s ease-in-out both;
+  }
+  .hub-shortcuts svg,
+  .watch svg {
+    transition: transform 240ms ease-out;
+  }
+  .hub-shortcuts :is(a, button):is(:hover, :focus-visible) svg {
+    transform: translateY(-3px);
+  }
+  .watch .button:hover svg {
+    transform: translate(-3px, -3px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 851px) {
+  .code-scene {
+    transform: perspective(1500px) translate3d(var(--pan, 0px), var(--rise, 0px), 0)
+      rotateY(var(--turn, 0deg)) scale(1.055);
+    transition: transform 550ms ease-out;
+  }
+  .code-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 27% 48% at 31% 49%, #ffad5838, transparent);
+    mix-blend-mode: color-dodge;
+    transform: translate(calc(var(--pan, 0px) * 18), calc(var(--rise, 0px) * 15));
+    transition: transform 360ms ease-out;
+  }
+}
+@keyframes glass-light {
+  from { transform: translateX(-85%); }
+  to { transform: translateX(85%); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (max-width: 850px) and (prefers-reduced-motion: no-preference) {
+    .premiere {
+      view-timeline-name: --hero-scroll;
+    }
+    .code-scene {
+      transform-origin: 35% 80%;
+      animation: code-depth linear both;
+      animation-timeline: --hero-scroll;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .collection .stills > *,
+    .plan-cards article {
+      animation: card-arrival linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
+  }
+}
+@keyframes code-depth {
+  to { transform: translateY(5%) scale(1.09); }
+}
+@keyframes card-arrival {
+  from { opacity: .72; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }

@@ -16,12 +16,42 @@ import { useProjects } from "../hooks/useProjects";
 import "../index.css";
 import "./preview.css";
 import Lab from "./Lab";
-import { Play, X, Smartphone, Monitor, Box } from "lucide-react";
+import { Play, X, Smartphone, Monitor, Box, Calculator } from "lucide-react";
 import "./cinema.css";
 import { VideoGallery } from "./VideoGallery";
 import "./surfaces.css";
 
 import { useContent, type Content } from "./Editor";
+
+function CodeScene() {
+  const scene = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const layer = scene.current!;
+    const hero = layer.parentElement!;
+    const motion = matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 851px)");
+    const move = (event: PointerEvent) => {
+      if (!motion.matches || event.pointerType === "touch") return;
+      const rect = hero.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      layer.style.setProperty("--pan", `${x * 24}px`);
+      layer.style.setProperty("--rise", `${y * 18}px`);
+      layer.style.setProperty("--turn", `${x * 3}deg`);
+    };
+    const reset = () => {
+      for (const key of ["--pan", "--rise", "--turn"]) layer.style.removeProperty(key);
+    };
+    hero.addEventListener("pointermove", move);
+    hero.addEventListener("pointerleave", reset);
+    motion.addEventListener("change", reset);
+    return () => {
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", reset);
+      motion.removeEventListener("change", reset);
+    };
+  }, []);
+  return <div ref={scene} className="code-scene" aria-hidden="true" />;
+}
 
 function Cinema({ content }: { content: Content }) {
   const { projects, loading } = useProjects();
@@ -49,16 +79,16 @@ function Cinema({ content }: { content: Content }) {
   return (
     <div className="cinema">
       <section className={visual ? "premiere project-hero" : "premiere"}>
+        {!visual && <CodeScene />}
         <div className="container">
           <div className="pitch">
-            <p className="location">{content.label}</p>
-            <h1>
+            <h1 className="reveal">
               {content.first}
               <br />
               {content.second} <span className="gold-word">{content.gold}</span>
             </h1>
-            <p>{content.description}</p>
-            <div className="watch">
+            <p className="reveal reveal-2">{content.description}</p>
+            <div className="watch reveal reveal-3">
               <Link className="button button-gold" to="/contact">
                 {content.action} <ArrowUpLeft size={20} />
               </Link>
@@ -71,24 +101,6 @@ function Cinema({ content }: { content: Content }) {
                 </button>
               )}
             </div>
-            {content.showLab &&
-              projects.some(
-                (p) =>
-                  p.imageUrl &&
-                  ["adrenaline-healthy", "nafahat", "inventory-erp"].includes(
-                    p.slug || "",
-                  ),
-              ) && (
-                <button
-                  className="lab-jump"
-                  onClick={() =>
-                    document.getElementById("lab")?.scrollIntoView()
-                  }
-                >
-                  <Box size={20} />
-                  جرّب العرض ثلاثي الأبعاد
-                </button>
-              )}
           </div>
           {visual && (
             <Link className="hero-shot" to={"/portfolio/" + visual.slug}>
@@ -98,11 +110,29 @@ function Cinema({ content }: { content: Content }) {
         </div>
       </section>
       <nav className="hub-shortcuts" aria-label="تجارب تفاعلية">
+        {content.showLab &&
+          projects.some(
+            (p) =>
+              p.imageUrl &&
+              ["adrenaline-healthy", "nafahat", "inventory-erp"].includes(
+                p.slug || "",
+              ),
+          ) && (
+            <button
+              className="lab-jump"
+              onClick={() =>
+                document.getElementById("lab")?.scrollIntoView()
+              }
+            >
+              <Box size={20} />
+              عرض ثلاثي الأبعاد
+            </button>
+          )}
         <Link to="/simulator">
-          جرّب التطبيق <Smartphone size={19} />
+          <Smartphone size={20} /> جرّب التطبيق
         </Link>
         <Link to="/estimate">
-          احسب التكلفة <ArrowUpLeft size={18} />
+          <Calculator size={20} /> احسب التكلفة
         </Link>
       </nav>
       <section className="container collection">
@@ -400,7 +430,6 @@ export default function Preview() {
         {new URLSearchParams(window.location.search).has("classic") ? (
           <div className="container opening">
             <div className="intro-copy">
-              <p className="origin">شركة قطرية للحلول الرقمية والبرمجية</p>
               <h1>
                 نكتب الكود.
                 <br />

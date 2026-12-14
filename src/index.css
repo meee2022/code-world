@@ -35,13 +35,15 @@
 :root {
   --maroon: #7a1630;
   --maroon-dark: #4a0e1e;
-  --cream: #f6f0e6;
-  --paper: #fcf9f3;
+  --wine-shadow: #300817;
+  --champagne: #edc581;
+  --cream: #f8f5ef;
+  --paper: #fffefa;
   --gold: #c9a35f;
   --gold-ink: #80602d;
   --ink: #2a0913;
-  --muted: #745c60;
-  --line: #dfd2c4;
+  --muted: #624e54;
+  --line: #e4dacf;
   --error: #a4233e;
   --radius: 16px;
   --font: Tajawal, sans-serif;
@@ -2111,9 +2113,9 @@ html:has(.site-shell) {
   opacity: 0.35;
 }
 .button-gold {
-  background: var(--gold);
+  background: var(--champagne);
   color: var(--maroon-dark);
-  box-shadow: 0 8px 24px #c9a35f40;
+  box-shadow: inset 0 1px 0 #fff4d8, 0 6px 20px #21041038;
 }
 .button-gold:hover {
   background: var(--gold-light);

@@ -1,5 +1,5 @@
 .edition .hub-shortcuts,
-.hub-shortcuts a,
+.hub-shortcuts :is(a, button),
 .hub-row,
 .hub-row a,
 .hub nav,
@@ -13,22 +13,39 @@
   align-items: center;
   gap: 12px;
 }
-.hub-shortcuts {
+.edition .hub-shortcuts {
   justify-content: center;
-  background: var(--maroon-dark);
-  padding: 10px;
-  color: var(--gold-light);
+  background: var(--wine-shadow);
+  border-top: 1px solid #edc58145;
+  padding: 12px 0;
+  color: var(--paper);
+  gap: 0;
 }
-.hub-shortcuts a {
+.hub-shortcuts :is(a, button) {
+  justify-content: center;
   font-weight: 700;
-  padding-inline: 22px;
-  min-height: 44px;
+  padding-inline: clamp(20px, 4vw, 72px);
+  min-height: 48px;
 }
-.hub-shortcuts a:hover {
-  text-decoration: underline;
+.hub-shortcuts svg {
+  color: var(--champagne);
 }
-.hub-shortcuts a + a {
-  border-inline-start: 1px solid #f3e2b64a;
+.hub-shortcuts :is(a, button):is(:hover, :focus-visible) {
+  color: var(--champagne);
+  background: #edc5810d;
+}
+.hub-shortcuts > * + * {
+  border-inline-start: 1px solid #edc58140;
+}
+@media (max-width: 720px) {
+  .hub-shortcuts :is(a, button) {
+    flex: 1;
+    flex-direction: column;
+    padding-inline: 4px;
+    font-size: 14px;
+    gap: 6px;
+    text-wrap: balance;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .site-shell:has(.edition) .brand-link > span {
@@ -386,8 +403,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
-  .hub nav button,
-  .hub-shortcuts a {
+  .hub nav button {
     font-size: 14px;
     padding-inline: 5px;
     gap: 6px;

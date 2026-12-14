@@ -230,7 +230,6 @@ export function Editor({
                     ))}
                 </select>
               </label>
-              {field("label", "التعريف بالشركة", 60)}
               {field("first", "السطر الأول", 24)}
               <div className="ed-pair">
                 {field("second", "السطر الثاني", 16)}

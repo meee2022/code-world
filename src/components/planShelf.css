@@ -43,7 +43,7 @@
   gap: 6px;
   align-items: stretch;
   padding: 5px;
-  background: #eae0d2;
+  background: #eee7dd;
   border-radius: 15px;
   width: fit-content;
 }
@@ -86,7 +86,7 @@
 .plan-studio {
   display: grid;
   place-items: center;
-  background: linear-gradient(120deg, #fcf9f4, #f4e9da);
+  background: radial-gradient(ellipse at 50% 85%, #f0dfc7, #fcf8f2 78%);
   position: relative;
   isolation: isolate;
 }
@@ -97,7 +97,7 @@
   width: clamp(168px, 15vw, 225px);
   aspect-ratio: 1;
   mix-blend-mode: multiply;
-  mask-image: linear-gradient(to right,transparent,#000 9% 91%,transparent);
+  mask-image: radial-gradient(ellipse closest-side, #000 80%, transparent 100%);
 }
 .plan-body {
   padding: 24px clamp(16px, 2vw, 32px) 14px;
@@ -108,7 +108,7 @@
 }
 .plan-signature .plan-body {
   color: var(--paper);
-  background: linear-gradient(130deg, var(--maroon), var(--maroon-dark));
+  background: linear-gradient(140deg, var(--maroon), var(--wine-shadow));
 }
 .plan-body h3 {
   font-size: clamp(22px, 1.9vw, 29px);
@@ -188,7 +188,7 @@
   color: var(--paper);
 }
 .plan-signature .plan-actions a:last-child {
-  background: var(--gold-light);
+  background: var(--champagne);
   color: var(--maroon-dark);
 }
 body:has(.plan-dialog[open]) {
@@ -366,5 +366,17 @@ body:has(.plan-dialog[open]) {
   }
   .plan-dialog .plan-art {
     width: 54px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plan-art {
+    transition: transform 380ms cubic-bezier(.2, .75, .25, 1);
+  }
+  .plan-studio {
+    overflow: hidden;
+  }
+  .plan-cards article:is(:hover, :focus-within) .plan-art {
+    transform: translateY(-4px) scale(1.07) rotate(-2deg);
   }
 }

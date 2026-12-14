@@ -60,7 +60,6 @@ export default function Home() {
         <GoldCurves className="hero-curves" />
         <div className="container hero-grid">
           <div className="hero-copy reveal">
-            <span className="eyebrow">شركة قطرية للحلول الرقمية والبرمجية</span>
             <h1 id="hero-title">
               نكتب الكود.
               <br />

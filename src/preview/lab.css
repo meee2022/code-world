@@ -205,16 +205,3 @@
     gap: 6px;
   }
 }
-.lab-jump {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  color: var(--gold-light);
-  min-height: 44px;
-  margin-top: 12px;
-}
-.lab-jump:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
