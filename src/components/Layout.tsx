@@ -1,9 +1,12 @@
 import { usePages } from "../hub/pages";
+import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   ArrowUpLeft,
   Menu,
+  LayoutDashboard,
   X,
   MessageCircle,
   Camera as Instagram,
@@ -20,8 +23,34 @@ import {
 import { useSettings } from "../hooks/useSettings";
 import Logo from "./Logo";
 
+function readAdminSession() {
+  try {
+    return window.self === window.top
+      ? localStorage.getItem("afkar_admin_token")
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function useAdminAccess() {
+  const [token, setToken] = useState(readAdminSession);
+  useEffect(() => {
+    const sync = () => setToken(readAdminSession());
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
+  const valid = useQuery(api.adminAuth.validate, token ? { token } : "skip");
+  return Boolean(token && valid);
+}
+
 export default function Layout({ children }: { children?: React.ReactNode }) {
   const pages = usePages();
+  const isAdmin = useAdminAccess();
   const [open, setOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const mainContent = useRef<HTMLElement>(null);
@@ -83,9 +112,15 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
             ))}
           </nav>
           <div className="header-actions">
-            <Link to="/contact" className="header-contact">
-              ابدأ عالمك <ArrowUpLeft size={19} aria-hidden="true" />
-            </Link>
+            {isAdmin ? (
+              <a href="/admin" className="header-contact">
+                <LayoutDashboard size={19} aria-hidden="true" /> لوحة التحكم
+              </a>
+            ) : (
+              <Link to="/contact" className="header-contact">
+                ابدأ عالمك <ArrowUpLeft size={19} aria-hidden="true" />
+              </Link>
+            )}
             <a
               className="header-whatsapp"
               aria-label="تحدث معنا عبر واتساب"
@@ -115,6 +150,11 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
           aria-label="التنقل على الجوال"
         >
           <div className="container">
+            {isAdmin && (
+              <a href="/admin">
+                لوحة التحكم <LayoutDashboard size={19} aria-hidden="true" />
+              </a>
+            )}
             {NAV.map((n) => (
               <NavLink
                 key={n.to}
@@ -166,6 +206,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
               ))}
               <Link to="/simulator">جرّب التطبيق</Link>
               <Link to="/estimate">حاسبة التكلفة</Link>
+              <a href="/admin">{isAdmin ? "لوحة التحكم" : "دخول الإدارة"}</a>
             </nav>
             <div className="footer-contact">
               <div className="footer-contact-details">

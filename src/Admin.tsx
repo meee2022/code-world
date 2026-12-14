@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { ConvexError } from "convex/values";
 import "./admin/admin.css";
+import { adminDestination } from "./admin/navigation";
 
 const STATUS_MAP = {
   new: {
@@ -1306,6 +1307,10 @@ export default function Admin() {
   );
   const logoutMutation = useMutation((api as any).adminAuth.logout);
   const [adminSearch, setAdminSearch] = useSearchParams();
+  const destination = adminDestination(adminSearch.get("returnTo"));
+  useEffect(() => {
+    if (sessionValid && destination) window.location.replace(destination);
+  }, [sessionValid, destination]);
   const activeNav = [
     "dashboard",
     "projects",
@@ -1450,7 +1455,7 @@ export default function Admin() {
 
   if (!adminToken || sessionValid === false)
     return <AdminLogin onSuccess={setAdminToken} />;
-  if (sessionValid === undefined)
+  if (sessionValid === undefined || destination)
     return (
       <div className="admin-theme min-h-screen bg-[var(--admin-bg)] text-[var(--admin-ink)] flex items-center justify-center">
         جارٍ التحقق...

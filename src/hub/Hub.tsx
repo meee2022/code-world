@@ -21,6 +21,7 @@ import { useProjects } from "../hooks/useProjects";
 import Logo from "../components/Logo";
 import { Editor } from "../preview/Editor";
 import "./hub.css";
+import { hubTabs } from "../admin/navigation";
 
 type Data = FunctionReturnType<typeof hub.overview>;
 type Client = NonNullable<FunctionReturnType<typeof hub.portal>>;
@@ -75,6 +76,9 @@ const validate = makeFunctionReference<"query", { token: string }, boolean>(
   "adminAuth:validate",
 );
 export function PrivateView({ editor = false }: { editor?: boolean }) {
+  const [params] = useSearchParams();
+  const index = Math.max(0, hubTabs.indexOf(params.get("tab") ?? ""));
+  const returnTo = editor ? "editor" : hubTabs[index];
   const token = connected
     ? localStorage.getItem("afkar_admin_token") || ""
     : "";
@@ -90,7 +94,10 @@ export function PrivateView({ editor = false }: { editor?: boolean }) {
         {!token || valid === false ? (
           <>
             <h1>{editor ? "تحرير الرئيسية" : "مركز الإدارة"}</h1>
-            <a className="button hub-primary" href="/admin">
+            <a
+              className="button hub-primary"
+              href={"/admin?returnTo=" + returnTo}
+            >
               تسجيل دخول الإدارة
             </a>
           </>
@@ -115,8 +122,7 @@ function Hub({ token }: { token: string }) {
   const leads = useQuery(api.contact.list, connected ? { token } : "skip");
   const [sandbox, refresh] = useState(demo);
   const [params, setParams] = useSearchParams();
-  const sections = ["clients", "catalog", "renewals", "analytics", "pages"];
-  const tab = Math.max(0, sections.indexOf(params.get("tab") ?? "clients"));
+  const tab = Math.max(0, hubTabs.indexOf(params.get("tab") ?? "clients"));
   const data = remote ?? sandbox;
   const alerts =
     [...data.sites, ...data.renewals].filter((x) => daysLeft(x.due) <= 30)
@@ -172,7 +178,7 @@ function Hub({ token }: { token: string }) {
                 key={i}
                 aria-pressed={i === tab}
                 onClick={() => {
-                  setParams(i ? { tab: sections[i] } : {});
+                  setParams(i ? { tab: hubTabs[i] } : {});
                   if (!connected) refresh(demo());
                 }}
               >
