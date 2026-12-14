@@ -398,6 +398,7 @@ html:has(.site-shell) {
   color: var(--muted);
   margin-top: 14px;
 }
+.page-mark { display: none; }
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

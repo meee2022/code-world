@@ -22,19 +22,9 @@
   justify-content: space-between;
 }
 .plan-intro {
-  padding: clamp(32px, 4vw, 60px) 0 32px;
+  padding: 0 0 28px;
   gap: 22px;
   flex-wrap: wrap;
-}
-.plan-intro h1 {
-  font-size: clamp(36px, 4.1vw, 60px);
-  color: var(--maroon-dark);
-  line-height: 1.28;
-}
-.plan-intro p {
-  color: var(--muted);
-  font-size: 18px;
-  margin-top: 6px;
 }
 .plan-heading h2 {
   color: var(--maroon-dark);

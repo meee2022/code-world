@@ -1,6 +1,12 @@
 import { usePages } from "../hub/pages";
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Target,
+  Layers3,
+  MessagesSquare,
+  ScanEye,
+} from "lucide-react";
 import Seo from "../components/Seo";
 import { PageIntro, StudioCta } from "../components/Studio";
 import { useProjects } from "../hooks/useProjects";
@@ -64,12 +70,16 @@ export default function About() {
                 t: pages.about.value4[1],
                 d: pages.about.desc4[1],
               },
-            ].map((v) => (
-              <div key={v.t}>
-                <h3>{v.t}</h3>
-                <p>{v.d}</p>
-              </div>
-            ))}
+            ].map((v, index) => {
+              const Icon = [Target, Layers3, MessagesSquare, ScanEye][index];
+              return (
+                <div key={v.t}>
+                  <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
+                  <h3>{v.t}</h3>
+                  <p>{v.d}</p>
+                </div>
+              );
+            })}
           </div>
         </section>
         <section className="about-proof">

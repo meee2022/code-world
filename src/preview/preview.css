@@ -309,3 +309,27 @@
     font-size: 15px;
   }
 }
+
+.offerings {
+  background: linear-gradient(115deg, var(--wine-shadow), var(--maroon-dark));
+}
+.offering button[aria-expanded="true"] {
+  color: var(--champagne);
+}
+@media (min-width: 901px) {
+  .offerings .spread > div:first-child {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--site-header-height) + 28px);
+  }
+}
+@media (max-width: 580px) {
+  .offering button {
+    font-size: 17px;
+    gap: 12px;
+    text-align: start;
+  }
+  .offering button svg {
+    flex-shrink: 0;
+  }
+}

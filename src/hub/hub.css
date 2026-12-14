@@ -450,3 +450,114 @@
     width: 100%;
   }
 }
+
+/* Public tools */
+.cw-tool :is(h1, h2) {
+  font-size: clamp(30px, 3vw, 46px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 14px;
+  color: var(--maroon-dark);
+}
+.estimate output {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--maroon);
+  color: var(--paper);
+  min-width: 32px;
+  margin-inline-start: 6px;
+}
+.estimate input[type="range"] {
+  padding-inline: 0;
+}
+.estimate label:has([type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.estimate label:has(:checked[type="checkbox"]) {
+  border-color: var(--maroon);
+  color: var(--maroon);
+}
+.estimate input[type="checkbox"] {
+  flex-shrink: 0;
+}
+.estimate-result {
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at top right, var(--maroon), transparent 85%),
+    var(--wine-shadow);
+  box-shadow: var(--shadow-2);
+}
+.estimate-result p:last-of-type {
+  border-top: 1px solid #f3e2b64a;
+  padding-top: 16px;
+  font-size: 16px;
+  color: var(--gold-light);
+}
+.estimate-result .button {
+  margin-top: 10px;
+}
+.simulator {
+  background:
+    radial-gradient(ellipse 30% 58% at 26% 54%, #f2dfc4, transparent),
+    var(--paper);
+}
+.simulator li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+}
+.simulator li span {
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  color: var(--maroon);
+  border-radius: 50%;
+}
+.simulator li[aria-current] span {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: var(--paper);
+}
+.simulator .text-link {
+  margin-top: 12px;
+}
+.sim-phone {
+  position: relative;
+  padding-block: 44px 30px;
+}
+.sim-phone::before,
+.sim-phone::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  border-radius: 20px;
+  width: 84px;
+  height: 16px;
+  top: 12px;
+}
+.sim-phone::after {
+  top: auto;
+  bottom: 10px;
+  height: 4px;
+}
+@media (max-width: 800px) {
+  .simulator {
+    background-position: center;
+    background-size: 150% 100%;
+  }
+}

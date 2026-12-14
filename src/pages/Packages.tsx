@@ -1,9 +1,9 @@
 import { usePages } from "../hub/pages";
 import { useState, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpLeft, Check, X, Plus, Minus } from "lucide-react";
+import { ArrowUpLeft, Check, X, Plus, Minus, Calculator } from "lucide-react";
 import Seo from "../components/Seo";
-import { StudioCta } from "../components/Studio";
+import { PageIntro, StudioCta } from "../components/Studio";
 
 import { PlanCards, PlanPrice, PlanArt } from "../components/PlanShelf";
 import { useCatalog } from "../hub/catalog";
@@ -51,11 +51,10 @@ export default function Packages() {
         description="قارن باقات كود وورلد: المخرجات، المراجعات، مدة التنفيذ والدعم، والتكاليف المنفصلة. اختر الباقة التي تناسب مشروعك."
       />
       <div className="container">
+        <PageIntro title={pages.plans.title[1]}>
+          {pages.plans.intro[1]}
+        </PageIntro>
         <header className="plan-intro">
-          <div>
-            <h1>{pages.plans.title[1]}</h1>
-            <p>{pages.plans.intro[1]}</p>
-          </div>
           <div className="plan-filter" role="group" aria-label="تصفية الباقات">
             {["الكل", "الخدمات والأعمال", "الحلول التقنية"].map((name, i) => (
               <button
@@ -69,6 +68,10 @@ export default function Packages() {
               </button>
             ))}
           </div>
+          <Link className="text-link" to="/estimate">
+            <Calculator size={19} />
+            احسب تكلفة مشروعك
+          </Link>
         </header>
         <PlanCards
           plans={PACKAGES}

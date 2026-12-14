@@ -10,8 +10,13 @@ import {
   Mail,
   Code2,
   BookOpen,
+  Layers3,
+  LayoutGrid,
+  MessagesSquare,
+  ShieldCheck,
+  Package,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { createContext, useContext } from "react";
 import type { AgencyProject } from "../../shared/projects";
 
@@ -33,6 +38,65 @@ export function ServiceIcon({ name }: { name: string }) {
     }[name] ?? Monitor;
   return <Icon size={25} strokeWidth={1.5} aria-hidden="true" />;
 }
+function PageMark() {
+  const { pathname } = useLocation();
+  const Mark =
+    (
+      {
+        "/services": Layers3,
+        "/packages": Package,
+        "/portfolio": LayoutGrid,
+        "/about": Code2,
+        "/contact": MessagesSquare,
+      } as Record<string, typeof Code2>
+    )[pathname] ?? ShieldCheck;
+  return (
+    <svg
+      className="page-mark"
+      viewBox="0 0 500 240"
+      fill="none"
+      aria-hidden="true"
+    >
+      {[0, 1].map((side) => (
+        <g
+          key={side}
+          transform={side ? "translate(500 0) scale(-1 1)" : undefined}
+        >
+          {[0, 1, 2, 3, 4].map((i) => (
+            <g key={i} transform={`translate(0 ${i * 20})`}>
+              <path
+                d="M0 8 H85 L157 80 H204"
+                stroke="currentColor"
+                opacity=".3"
+              />
+              <circle
+                cx={104 + i * 10}
+                cy={27 + i * 10}
+                r="3"
+                fill="currentColor"
+              />
+            </g>
+          ))}
+        </g>
+      ))}
+      {[0, 1, 2].map((i) => (
+        <rect
+          key={i}
+          x="190"
+          y="60"
+          width="120"
+          height="120"
+          rx="24"
+          transform={`translate(0 ${12 - i * 12}) rotate(45 250 120)`}
+          fill={i === 2 ? "var(--maroon)" : "var(--wine-shadow)"}
+          stroke="currentColor"
+          strokeOpacity={i === 2 ? 1 : 0.55}
+        />
+      ))}
+      <Mark x="215" y="73" width="70" height="70" strokeWidth={1.2} />
+    </svg>
+  );
+}
 export function PageIntro({
   title,
   children,
@@ -42,6 +106,7 @@ export function PageIntro({
 }) {
   return (
     <div className="page-intro">
+      <PageMark />
       <h1>{title}</h1>
       <p>{children}</p>
     </div>

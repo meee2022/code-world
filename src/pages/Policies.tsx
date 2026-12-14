@@ -165,7 +165,7 @@ const PAGES: Record<
           "ما ترسله في نموذج التواصل أو المحادثة: الاسم، ورقم الهاتف، والبريد الإلكتروني، وتفاصيل المشروع.",
           "المحتوى والملفات التي تزودنا بها لتنفيذ العمل.",
           "نحصي يوميًا زيارات الرئيسية ومرات فتح المشاريع والفيديوهات وتجربة المحاكي وطلب التقدير. لا تتضمن هذه الإحصاءات اسم الزائر أو بيانات التواصل.",
-            "لا نستخدم ملفات تعريف ارتباط إعلانية أو أدوات تتبع تسويقية.",
+          "لا نستخدم ملفات تعريف ارتباط إعلانية أو أدوات تتبع تسويقية.",
         ],
       },
       {
@@ -195,55 +195,82 @@ export default function Policies({ kind }: { kind: Kind }) {
       <Seo title={page.title} path={page.path} description={page.intro} />
       <div className="container">
         <PageIntro title={page.title}>{page.intro}</PageIntro>
-        <article className="policy">
-          {page.sections.map((s) => (
-            <section key={s.title}>
-              <h2>{s.title}</h2>
-              <ul>
-                {s.items.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
-          <section className="policy-contact">
-            <h2>التواصل وخدمة العملاء</h2>
-            <ul>
-              <li>
-                الهاتف وواتساب:{" "}
-                <a href={`tel:${settings.phone.replace(/\s/g, "")}`} dir="ltr">
-                  {settings.phone}
-                </a>
-              </li>
-              {settings.email && (
-                <li>
-                  البريد الإلكتروني:{" "}
-                  <a href={`mailto:${settings.email}`} dir="ltr">
-                    {settings.email}
-                  </a>
-                </li>
-              )}
-              <li>العنوان: الدوحة، قطر. أيام العمل: الأحد إلى الخميس.</li>
-              <li>
-                {LEGAL_NAME_AR} · سجل تجاري رقم <bdi>{CR_NUMBER}</bdi>
-                {E_LICENSE_NUMBER && (
-                  <>
-                    {" "}
-                    · رخصة تجارة إلكترونية رقم <bdi>{E_LICENSE_NUMBER}</bdi>
-                  </>
-                )}
-              </li>
-            </ul>
-          </section>
-          <nav className="policy-nav" aria-label="سياسات الموقع">
-            {POLICY_LINKS.filter((l) => l.to !== page.path).map((l) => (
-              <Link key={l.to} to={l.to}>
-                {l.label}
-              </Link>
+        <div className="policy-layout">
+          <nav className="policy-index" aria-label="محتويات الصفحة">
+            <h2>في هذه الصفحة</h2>
+            {[
+              ...page.sections.map((s) => s.title),
+              "التواصل وخدمة العملاء",
+            ].map((title, i) => (
+              <button
+                key={title}
+                onClick={() => {
+                  const section = document.getElementById("policy-" + i);
+                  section?.focus({ preventScroll: true });
+                  section?.scrollIntoView({ block: "start" });
+                }}
+              >
+                {title}
+              </button>
             ))}
           </nav>
-          <p className="policy-updated">آخر تحديث: {POLICY_UPDATED}</p>
-        </article>
+          <article className="policy">
+            {page.sections.map((s, i) => (
+              <section key={s.title} id={"policy-" + i} tabIndex={-1}>
+                <h2>{s.title}</h2>
+                <ul>
+                  {s.items.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <section
+              className="policy-contact"
+              id={"policy-" + page.sections.length}
+              tabIndex={-1}
+            >
+              <h2>التواصل وخدمة العملاء</h2>
+              <ul>
+                <li>
+                  الهاتف وواتساب:{" "}
+                  <a
+                    href={`tel:${settings.phone.replace(/\s/g, "")}`}
+                    dir="ltr"
+                  >
+                    {settings.phone}
+                  </a>
+                </li>
+                {settings.email && (
+                  <li>
+                    البريد الإلكتروني:{" "}
+                    <a href={`mailto:${settings.email}`} dir="ltr">
+                      {settings.email}
+                    </a>
+                  </li>
+                )}
+                <li>العنوان: الدوحة، قطر. أيام العمل: الأحد إلى الخميس.</li>
+                <li>
+                  {LEGAL_NAME_AR} · سجل تجاري رقم <bdi>{CR_NUMBER}</bdi>
+                  {E_LICENSE_NUMBER && (
+                    <>
+                      {" "}
+                      · رخصة تجارة إلكترونية رقم <bdi>{E_LICENSE_NUMBER}</bdi>
+                    </>
+                  )}
+                </li>
+              </ul>
+            </section>
+            <nav className="policy-nav" aria-label="سياسات الموقع">
+              {POLICY_LINKS.filter((l) => l.to !== page.path).map((l) => (
+                <Link key={l.to} to={l.to}>
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+            <p className="policy-updated">آخر تحديث: {POLICY_UPDATED}</p>
+          </article>
+        </div>
       </div>
     </>
   );

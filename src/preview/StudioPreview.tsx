@@ -408,13 +408,13 @@ export default function Preview() {
   if (pathname === "/simulator")
     return (
       <Layout>
-        <Simulator />
+        <Simulator standalone />
       </Layout>
     );
   if (pathname === "/estimate")
     return (
       <Layout>
-        <Estimate />
+        <Estimate standalone />
       </Layout>
     );
   if (pathname !== "/")

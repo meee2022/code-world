@@ -38,7 +38,8 @@ export function LogoMotion() {
   }, []);
   return null;
 }
-export function Estimate() {
+export function Estimate({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
   const { plans } = useCatalog();
   const [type, set] = useState(1),
     [count, qty] = useState(5),
@@ -66,7 +67,7 @@ export function Estimate() {
     <section className="cw-tool estimate" id="estimate">
       <div className="container section">
         <div>
-          <h2>كم يكلّف مشروعك؟</h2>
+          <Heading>كم يكلّف مشروعك؟</Heading>
           <p>حدّد احتياجك لتحصل على تقدير مبدئي بالريال القطري.</p>
           <label>
             نوع المشروع
@@ -82,7 +83,7 @@ export function Estimate() {
           </label>
           {type === 1 && (
             <label>
-              عدد صفحات الموقع × {count}
+              عدد صفحات الموقع <output>{count}</output>
               <input
                 aria-label="عدد الصفحات"
                 dir="ltr"
@@ -145,7 +146,8 @@ const meals = [
   ["وجبة السلمون", "بطاطس وسلطة خضراء", 48],
   ["سلطة الحلوم", "جبنة مشوية وخضار", 26],
 ] as const;
-export function Simulator() {
+export function Simulator({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
   const [page, set] = useState(0),
     [meal, pick] = useState(0),
     [count, qty] = useState(1);
@@ -159,7 +161,7 @@ export function Simulator() {
     <section className="cw-tool simulator" id="simulator">
       <div className="container section">
         <div>
-          <h2>جرّب التطبيق بنفسك.</h2>
+          <Heading>جرّب التطبيق بنفسك.</Heading>
           <p>
             نموذج تفاعلي لمتجر وجبات. اختر وجبة، عدّل الكمية وشاهد ملخص الطلب
             داخل الهاتف.
@@ -167,7 +169,10 @@ export function Simulator() {
           <ol>
             {["تصفّح القائمة", "مراجعة السلّة", "تأكيد الطلب"].map((t, i) => (
               <li key={t} aria-current={i === page ? "step" : undefined}>
-                0{i + 1}　{t}
+                <span aria-hidden="true">
+                  {i < page ? <Check size={17} /> : "0" + (i + 1)}
+                </span>
+                {t}
               </li>
             ))}
           </ol>

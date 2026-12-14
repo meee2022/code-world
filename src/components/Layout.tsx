@@ -164,6 +164,8 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
                   {n.label}
                 </Link>
               ))}
+              <Link to="/simulator">جرّب التطبيق</Link>
+              <Link to="/estimate">حاسبة التكلفة</Link>
             </nav>
             <div className="footer-contact">
               <div className="footer-contact-details">
