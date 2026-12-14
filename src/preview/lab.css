@@ -1,0 +1,220 @@
+.lab {
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+  color: var(--ink);
+}
+.lab > .container {
+  display: grid;
+  grid-template-columns: 38% 58%;
+  gap: 4%;
+  align-items: center;
+}
+.lab-copy h2 {
+  color: var(--maroon);
+  margin-bottom: 12px;
+}
+.lab-copy p {
+  font-size: 18px;
+  color: var(--muted);
+}
+.lab-types,
+.lab-controls,
+.lab button,
+.lab-copy a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lab-types {
+  margin: 20px 0;
+}
+.lab button,
+.lab-copy a {
+  min-height: 46px;
+  min-width: 46px;
+  color: var(--maroon);
+  font-weight: 700;
+}
+.lab button {
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.lab button:hover {
+  border-color: var(--maroon);
+}
+.lab button[aria-pressed="true"] {
+  color: var(--cream);
+  background: var(--maroon);
+}
+.lab pre {
+  font:
+    16px/1.75 Consolas,
+    monospace;
+  color: var(--cream);
+  background: var(--ink);
+  padding: 20px 26px;
+  border-radius: 14px;
+  border-left: 4px solid var(--gold);
+  margin: 0 0 12px;
+}
+.lab pre span {
+  color: #f3c275;
+}
+.lab pre em {
+  color: #fef0be;
+  font-style: normal;
+}
+.lab pre b {
+  color: #ffa8bf;
+}
+.lab-view {
+  min-width: 0;
+}
+.lab-space {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+  aspect-ratio: 1.4;
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+}
+.lab-space:active {
+  cursor: grabbing;
+}
+.lab-stack {
+  position: relative;
+  width: 74%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.lab-stack.handset {
+  width: 26%;
+}
+.lab-board,
+.lab-wire,
+.lab-screen {
+  border-radius: 2cqw;
+  box-shadow: 0 2.2cqw 4cqw -1.5cqw #2606126b;
+  overflow: hidden;
+  border: 1px solid #cfad71;
+}
+.lab-board,
+.lab-wire {
+  position: absolute;
+  inset: 0;
+}
+.lab-board {
+  background: linear-gradient(120deg, var(--maroon), var(--ink));
+  color: var(--gold);
+  transform: translateZ(-5px);
+}
+.lab-board svg {
+  width: 100%;
+  height: 100%;
+}
+.lab-wire {
+  background: #e5ce9ce0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 12% 55% 1fr;
+  gap: 1.3cqw;
+  padding: 2cqw;
+  transform: translateZ(-2px);
+}
+.lab-wire i {
+  border: 1px solid #87622c;
+  border-radius: 0.6cqw;
+  background: #fcf9f384;
+}
+.lab-wire i:first-child {
+  grid-column: 1/-1;
+}
+.lab-screen {
+  background: var(--ink);
+  padding: 0.7cqw;
+  transform: translateZ(1px);
+}
+.lab-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.3cqw;
+}
+.handset .lab-screen,
+.handset .lab-board,
+.handset .lab-wire {
+  border-radius: 3.5cqw;
+}
+.handset img {
+  border-radius: 2.9cqw;
+}
+.lab-stack.open .lab-board {
+  transform: translate3d(-9cqw, -5cqw, -9cqw);
+}
+.lab-stack.open .lab-wire {
+  transform: translate3d(-3cqw, -2cqw, -3cqw);
+}
+.lab-stack.open .lab-screen {
+  transform: translate3d(3cqw, 1cqw, 3cqw);
+}
+.lab-controls {
+  justify-content: center;
+  margin-top: 10px;
+}
+.lab-controls input {
+  width: 30%;
+  height: 44px;
+  accent-color: var(--maroon);
+}
+.lab-controls button:last-child {
+  padding: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lab-space:not(:active) .lab-stack,
+  .lab-stack > div {
+    transition: transform 0.45s ease;
+  }
+}
+@media (max-width: 950px) {
+  .lab > .container {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .lab-copy pre {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .lab-view {
+    width: min(100%, 620px);
+    margin: auto;
+  }
+  .lab button {
+    font-size: 15px;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .lab-types button {
+    flex: 1;
+  }
+  .lab-controls {
+    gap: 6px;
+  }
+}
+.lab-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: var(--gold-light);
+  min-height: 44px;
+  margin-top: 12px;
+}
+.lab-jump:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}

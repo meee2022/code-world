@@ -1,3 +1,4 @@
+import { usePages } from "../hub/pages";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Seo from "../components/Seo";
@@ -5,6 +6,7 @@ import { PageIntro, StudioCta } from "../components/Studio";
 import { useProjects } from "../hooks/useProjects";
 import { CR_NUMBER, LEGAL_NAME_AR } from "../data/site";
 export default function About() {
+  const pages = usePages();
   const { projects, loading } = useProjects();
   return (
     <>
@@ -14,26 +16,14 @@ export default function About() {
         description="تعرّف على كود وورلد: نجمع فهم الفكرة والتصميم والتطوير لبناء حضور رقمي يعكس قيمة مشروعك."
       />
       <div className="container">
-        <PageIntro title="من الفكرة إلى عالم يعمل.">
-          كود وورلد. نحول الأفكار إلى مواقع وتطبيقات وهويات بصرية،
-          بعناية تمتد من أول محادثة إلى لحظة الإطلاق.
+        <PageIntro title={pages.about.title[1]}>
+          {pages.about.intro[1]}
         </PageIntro>
         <section className="about-manifesto">
           <div>
-            <h2>
-              مشروعك له شخصيته.
-              <br />
-              وتصميمه ينبغي أن يشبهه.
-            </h2>
-            <p>
-              نبدأ بفهم ما تقدمه، ولمن تقدمه، وما الذي تريد الوصول إليه. ثم نجمع
-              التصميم والتقنية والمحتوى لنمنح الفكرة شكلًا واضحًا وتجربة سهلة
-              الاستخدام.
-            </p>
-            <p>
-              من الدوحة، نعمل على حلول رقمية للأعمال والأفراد، مع تواصل مباشر
-              ونطاق عمل واضح ومتابعة حسب الاتفاق.
-            </p>
+            <h2>{pages.about.statement[1]}</h2>
+            <p>{pages.about.mission[1]}</p>
+            <p>{pages.about.place[1]}</p>
             <p className="about-legal">
               شركة مسجّلة رسميًا في قطر باسم «{LEGAL_NAME_AR}»، سجل تجاري رقم{" "}
               <bdi>{CR_NUMBER}</bdi>.
@@ -49,30 +39,30 @@ export default function About() {
               width={280}
               height={280}
             />
-            <span>نكتب الكود.. ونبني عالمك.</span>
+            <span>{pages.common.slogan[1]}</span>
           </div>
         </section>
         <section className="section">
           <div className="section-heading">
-            <h2>ما نعتمد عليه، في كل مشروع.</h2>
+            <h2>{pages.about.values[1]}</h2>
           </div>
           <div className="values-grid">
             {[
               {
-                t: "فهم قبل التنفيذ",
-                d: "نحدد الاحتياج والأولويات ونطاق المشروع قبل الدخول في التفاصيل.",
+                t: pages.about.value1[1],
+                d: pages.about.desc1[1],
               },
               {
-                t: "هوية متناسقة",
-                d: "نربط الشكل والمحتوى وطريقة الاستخدام في تجربة واحدة.",
+                t: pages.about.value2[1],
+                d: pages.about.desc2[1],
               },
               {
-                t: "وضوح في العمل",
-                d: "نتفق على المخرجات والمدة وآلية المراجعات والتواصل.",
+                t: pages.about.value3[1],
+                d: pages.about.desc3[1],
               },
               {
-                t: "عناية بالتجربة",
-                d: "نراجع الاستخدام على الأجهزة المختلفة ونرتّب تفاصيل التسليم.",
+                t: pages.about.value4[1],
+                d: pages.about.desc4[1],
               },
             ].map((v) => (
               <div key={v.t}>
@@ -84,11 +74,8 @@ export default function About() {
         </section>
         <section className="about-proof">
           <div>
-            <h2>أعمال متنوعة، واهتمام بالتفاصيل.</h2>
-            <p>
-              من تجارب التعليم واللياقة إلى الضيافة والتجارة، تختلف المجالات
-              وتبقى العناية بالمشروع.
-            </p>
+            <h2>{pages.about.work[1]}</h2>
+            <p>{pages.about.proof[1]}</p>
           </div>
           {!loading && projects.length > 0 && (
             <p className="proof-note">

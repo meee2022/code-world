@@ -53,3 +53,13 @@ npm run build
 ## الهوية
 
 `PRODUCT.md` للحقائق والقيود، و`DESIGN.md` للاتجاه المعتمد. الألوان في متغيرات `src/index.css` وإعدادات Tailwind. الخط العربي محلي داخل `public/fonts`، مع بقاء Lexend الخارجي اختياريًا للكتابة الإنجليزية.
+
+## Connected studio
+
+The connected build needs VITE_STUDIO_CONNECTED=true, VITE_SITE_URL=https://codeworld.qa and the verified VITE_CONVEX_URL at build time. Keep credentials out of VITE_* variables. The local production settings file is ignored by Git. Set the same public variables in CI before using a Git-triggered deployment.
+
+The custom domains codeworld.qa and www.codeworld.qa currently use the Cloudflare Pages project athr-technology-design, production branch master. The current site uses a Convex deployment labelled development. Treat it as live. Verify the target, back up its data and inspect the Convex dry run before releasing backend changes. Run npm test and npm run build, check the private-build scan, then deploy the tested dist directory. Verify the domain asset URLs after propagation.
+
+Sign in at /admin. Open /hub to manage inquiries, CRM, reminders, analytics, the catalog and page copy. Use /editor for the visual home editor. Customer links created by the hub open the hash-based portal via /preview.html. Preserve the preview HTML entry and its redirects. Links expire after seven days and replacing or revoking a link invalidates the previous one. Only the selected invoice summary, delivery link, project name, stage and shared update are shown alongside the customer name. Keep private information out of the shared fields. Reminders are in-app only.
+
+When the flag is disabled, /preview.html#/hub is a browser-local demonstration. Never use real customer data in that mode.

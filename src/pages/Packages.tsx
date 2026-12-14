@@ -1,219 +1,155 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpLeft, Check, ChevronDown, Plus, Minus } from "lucide-react";
+import { usePages } from "../hub/pages";
+import { useState, useEffect, useRef } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowUpLeft, Check, X, Plus, Minus } from "lucide-react";
 import Seo from "../components/Seo";
-import { PageIntro, StudioCta } from "../components/Studio";
-import FAQS from "../data/faqs.json";
-const PACKAGES = [
-  {
-    title: "خدمة مفردة",
-    description:
-      "للأفراد والمشاريع التي تحتاج تصميمًا منفردًا أو تعديلًا محددًا.",
-    price: "200",
-    unit: "ر.ق",
-    featured: false,
-    priceNote:
-      "اختيار واحد من المخرجات المحددة أدناه. السعر النهائي حسب نوع المهمة.",
-    scope: "مخرج واحد",
-    languages: "لغة واحدة",
-    timeline: "من 5 إلى 7 أيام",
-    support: "أسبوع",
-    features: [
-      "تصميم واحد، أو دعوة رقمية بصفحة واحدة، أو تعديل محدد بصفحة قائمة",
-      "اختيار العربية أو الإنجليزية للمخرج المطلوب",
-      "ملفات نهائية أو رابط الدعوة حسب نوع الخدمة",
-      "مراجعتان مشمولتان على المخرج المعتمد",
-    ],
-    details: [
-      {
-        title: "أمثلة على الخدمة",
-        text: "تختار مخرجًا واحدًا: تصميم بصري منفرد بمقاس واحد، أو دعوة رقمية من صفحة واحدة، أو تعديل محدد على صفحة واحدة من موقع قائم. نثبت المهمة والسعر قبل البدء.",
-      },
-      {
-        title: "كيف تتم المراجعات؟",
-        text: "جولتان من التعديلات على العمل المتفق عليه. تغيير الفكرة أو إضافة مهمة جديدة يُراجع كطلب إضافي مع توضيح أثره على السعر والمدة.",
-      },
-      {
-        title: "ماذا تستلم؟",
-        text: "التصميم المنفرد يُسلّم بصيغتي PNG وJPG بالمقاس المعتمد. الدعوة الرقمية تُسلّم برابط صفحة واحدة، والتعديل يُسلّم على الصفحة المتفق عليها. اللغة المشمولة واحدة: العربية أو الإنجليزية، والنصوص والصور من العميل.",
-      },
-      {
-        title: "حدود سعر البداية",
-        text: "يشمل سعر البداية مخرجًا واحدًا من الخيارات الموضحة. طلب تصميم آخر أو مقاس إضافي أو لغة ثانية يُسعّر منفصلًا. إنشاء موقع شركة كامل أو تطبيق أو هوية متكاملة له نطاق مستقل.",
-      },
-    ],
-  },
-  {
-    title: "باقة الأعمال",
-    description:
-      "للمشاريع التي تحتاج موقعًا يعرض نشاطها مع هوية أساسية وتصاميم للسوشيال.",
-    price: "1,500",
-    unit: "ر.ق",
-    featured: true,
-    priceNote: "نطاق أساسي لموقع تعريفي وهوية وقوالب محددة.",
-    scope: "حتى 5 صفحات موقع",
-    languages: "لغة واحدة",
-    timeline: "14 يومًا",
-    support: "شهر",
-    features: [
-      "موقع إلكتروني احترافي لعرض نشاطك وخدماتك",
-      "شعار نهائي واحد مع ألوان وخطوط الهوية",
-      "3 قوالب سوشيال ميديا، بمقاس واحد لكل قالب",
-      "مراجعات غير محدودة ضمن النطاق المتفق عليه",
-    ],
-    details: [
-      {
-        title: "الموقع الإلكتروني",
-        text: "موقع تعريفي متجاوب حتى 5 صفحات، مثل الرئيسية وعن المشروع والخدمات والأعمال والتواصل، بلغة واحدة تختارها: العربية أو الإنجليزية. يشمل نموذج تواصل واحدًا وروابط الاتصال وواتساب. نثبت أسماء الصفحات الخمس ومحتواها قبل التنفيذ.",
-      },
-      {
-        title: "الهوية وقوالب السوشيال",
-        text: "شعار نهائي واحد بصيغتي SVG وPNG، وملف PDF موجز يوضح الألوان والخطوط، و3 قوالب سوشيال ميديا بمقاس واحد لكل قالب. تُسلّم القوالب بملفاتها القابلة للتعديل وصور PNG للتصدير. يقدّم العميل النصوص والصور المعتمدة.",
-      },
-      {
-        title: "حدود المراجعات",
-        text: "المراجعات غير المحدودة تخص الصفحات والمخرجات المعتمدة. الصفحات التي تتجاوز خمسًا، واللغة الثانية، والتصاميم الإضافية تُسعّر كإضافات. المتجر والدفع الإلكتروني والحجز وتسجيل المستخدمين ولوحة التحكم المخصصة تحتاج نطاقًا وعرضًا منفصلين.",
-      },
-      {
-        title: "التسليم والدعم",
-        text: "تستلم الموقع المنشور وملفات مصدره، وملفات الشعار ودليل الهوية المختصر والقوالب الثلاثة. مدة التنفيذ المتوقعة 14 يومًا بعد اعتماد المحتوى والمتطلبات، مع دعم تقني لشهر بعد التسليم. الدومين والاستضافة والخدمات المدفوعة منفصلة.",
-      },
-    ],
-  },
-  {
-    title: "الإطلاق الرقمي الكامل",
-    description:
-      "للمشاريع التي تحتاج موقعًا وتطبيقًا وهوية ومحتوى مرئيًا ضمن خطة واحدة.",
-    price: "حسب مشروعك",
-    unit: "",
-    featured: false,
-    priceNote: "هذا هو نطاق الإطلاق الأساسي؛ السعر يُحدد بعد توثيق الوظائف.",
-    scope: "10 صفحات و12 شاشة كحد أقصى",
-    languages: "العربية والإنجليزية",
-    timeline: "حسب نطاق العمل",
-    support: "3 أشهر",
-    features: [
-      "موقع وتطبيق جوال",
-      "شعار واحد ودليل هوية PDF و6 قوالب سوشيال ميديا",
-      "فيديو ترويجي واحد حتى 30 ثانية، بمقاس واحد",
-      "مدير مشروع مخصص",
-    ],
-    details: [
-      {
-        title: "الموقع والتطبيق",
-        text: "موقع حتى 10 صفحات وتطبيق جوال واحد حتى 12 شاشة، بالعربية والإنجليزية. المنصات المستهدفة ووظائف الشاشات والتكاملات تُذكر بندًا بندًا في العرض المخصص. اللغتان تستخدمان نفس هيكل الصفحات والشاشات، والعميل يقدّم المحتوى والترجمة المعتمدة.",
-      },
-      {
-        title: "الهوية والمحتوى المرئي",
-        text: "شعار نهائي واحد بصيغتي SVG وPNG، ودليل هوية PDF يوضح الألوان والخطوط واستخدام الشعار. تشمل الباقة 6 قوالب سوشيال ميديا بمقاس واحد لكل قالب، بملفات قابلة للتعديل وصور PNG، وفيديو ترويجي واحد بصيغة MP4 حتى 30 ثانية بمقاس واحد يُختار قبل التنفيذ.",
-      },
-      {
-        title: "متابعة المشروع",
-        text: "مدير مشروع مخصص لمتابعة المتطلبات والمراجعات والتسليمات. نعتمد قائمة الصفحات العشر والشاشات الاثنتي عشرة ووظائفها قبل البدء. الزيادة في العدد أو إضافة لغة أو مقاس أو تكامل خارج القائمة تحتاج تسعيرًا وموافقة منفصلين.",
-      },
-      {
-        title: "الإطلاق وما بعده",
-        text: "تستلم ملفات مصدر الموقع والتطبيق، ومخرجات الهوية والقوالب الستة والفيديو النهائي. يشمل النطاق نموذج تواصل واحدًا للموقع، وتُعتمد وظائف التطبيق والمنصات وآلية إطلاقه ضمن العرض. الدعم التقني 3 أشهر بعد التسليم، والمدة الإجمالية والمراجعات وتكاليف النشر والخدمات الخارجية موضحة في العرض المخصص.",
-      },
-    ],
-  },
-];
+import { StudioCta } from "../components/Studio";
+
+import { PlanCards, PlanPrice, PlanArt } from "../components/PlanShelf";
+import { useCatalog } from "../hub/catalog";
 export default function Packages() {
+  const pages = usePages();
+  const { plans: PACKAGES } = useCatalog();
+  const FAQS = Object.keys(pages.faq)
+    .filter((k) => k.startsWith("q"))
+    .map((_, i) => ({
+      q: pages.faq[("q" + i) as keyof typeof pages.faq][1].replace(
+        "{price}",
+        PACKAGES[0].price,
+      ),
+      a: pages.faq[("a" + i) as keyof typeof pages.faq][1],
+    }));
+
+  const [params, setParams] = useSearchParams();
+  const target = Number(params.get("plan") ?? -1);
+  const plan = PACKAGES[target];
+  const group = Number(
+    params.get("group") ?? (plan ? Math.floor(target / 3) : -1),
+  );
+  const filter = group === 0 || group === 1 ? group : -1;
+  const dialog = useRef<HTMLDialogElement>(null);
+  function close() {
+    const next = new URLSearchParams(params);
+    next.delete("plan");
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    if (plan && !node.open) {
+      node.showModal();
+      node.scrollTop = 0;
+    }
+    if (!plan && node.open) node.close();
+  }, [target, plan]);
   const [open, setOpen] = useState<number | null>(null);
   return (
     <>
       <Seo
         title="الباقات والأسعار"
         path="/packages"
-        description="قارن باقات كود وورلد: المخرجات، المراجعات، مدة التنفيذ والدعم، والتكاليف المنفصلة. خدمة مفردة من 200 ر.ق وباقة الأعمال من 1,500 ر.ق."
+        description="قارن باقات كود وورلد: المخرجات، المراجعات، مدة التنفيذ والدعم، والتكاليف المنفصلة. اختر الباقة التي تناسب مشروعك."
       />
       <div className="container">
-        <PageIntro title="البداية التي تناسب مشروعك.">
-          اختر البداية المناسبة لمشروعك، واعرف ما تشمله من مخرجات ومراجعات ودعم.
-          نثبت نطاق العمل والتكلفة والمدة معك قبل التنفيذ.
-        </PageIntro>
-        <div className="pricing-grid">
-          {PACKAGES.map((p) => (
-            <section
-              key={p.title}
-              className={`pricing-card ${p.featured ? "pricing-featured" : ""}`}
-              aria-label={p.title}
-            >
-              {p.featured && (
-                <span className="pricing-recommendation">
-                  موقع وهوية لمشروعك
-                </span>
-              )}
-              <h2>{p.title}</h2>
-              <p>{p.description}</p>
-              <div className="price-block">
-                {p.unit && <span>يبدأ من</span>}
-                <strong dir={p.unit ? "ltr" : "rtl"}>
-                  {p.price} <small>{p.unit}</small>
-                </strong>
-                <p className="package-price-note">{p.priceNote}</p>
-              </div>
-              <ul>
-                {p.features.map((f) => (
-                  <li key={f}>
-                    <Check size={18} aria-hidden="true" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <dl className="package-facts">
-                <div>
-                  <dt>حجم التسليم</dt>
-                  <dd>{p.scope}</dd>
-                </div>
-                <div>
-                  <dt>اللغات المشمولة</dt>
-                  <dd>{p.languages}</dd>
-                </div>
-                <div>
-                  <dt>مدة التنفيذ المتوقعة</dt>
-                  <dd>{p.timeline}</dd>
-                </div>
-                <div>
-                  <dt>الدعم التقني بعد التسليم</dt>
-                  <dd>{p.support}</dd>
-                </div>
-              </dl>
-              <details className="package-details">
-                <summary>
-                  تفاصيل الباقة وحدودها
-                  <ChevronDown size={19} aria-hidden="true" />
-                </summary>
-                <div>
-                  {p.details.map((detail) => (
-                    <section
-                      className="package-detail-group"
-                      key={detail.title}
-                    >
-                      <h3>{detail.title}</h3>
-                      <p>{detail.text}</p>
-                    </section>
-                  ))}
-                </div>
-              </details>
-              <Link
-                className={`button ${p.featured ? "button-cream" : "button-outline"}`}
-                to={`/contact?package=${encodeURIComponent(p.title)}`}
+        <header className="plan-intro">
+          <div>
+            <h1>{pages.plans.title[1]}</h1>
+            <p>{pages.plans.intro[1]}</p>
+          </div>
+          <div className="plan-filter" role="group" aria-label="تصفية الباقات">
+            {["الكل", "الخدمات والأعمال", "الحلول التقنية"].map((name, i) => (
+              <button
+                key={name}
+                aria-pressed={filter === i - 1}
+                onClick={() =>
+                  setParams(i === 0 ? {} : { group: String(i - 1) })
+                }
               >
-                اطلب عرض سعر <ArrowUpLeft size={18} aria-hidden="true" />
-              </Link>
-            </section>
-          ))}
-        </div>
+                {name}
+              </button>
+            ))}
+          </div>
+        </header>
+        <PlanCards
+          plans={PACKAGES}
+          group={filter}
+          details={(i) =>
+            setParams(
+              { group: String(filter), plan: String(i) },
+              { preventScrollReset: true },
+            )
+          }
+        />
+        <dialog
+          className="plan-dialog"
+          ref={dialog}
+          aria-labelledby="plan-dialog-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            close();
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) close();
+          }}
+        >
+          {plan && (
+            <div>
+              <header>
+                <button aria-label="إغلاق التفاصيل" onClick={close}>
+                  <X />
+                </button>
+                <h2 id="plan-dialog-title">{plan.title}</h2>
+                <PlanArt index={target} />
+              </header>
+              <div className="plan-info">
+                <PlanPrice plan={plan} />
+                <p>{plan.priceNote}</p>
+                <dl>
+                  {[
+                    ["حجم التسليم", plan.scope],
+                    ["اللغات", plan.languages],
+                    ["التنفيذ", plan.timeline],
+                    ["الدعم", plan.support],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <h3>ماذا تشمل الباقة؟</h3>
+                <ul>
+                  {plan.features.map((f) => (
+                    <li key={f}>
+                      <Check size={17} />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                {plan.details.map((d) => (
+                  <details key={d.title}>
+                    <summary>{d.title}</summary>
+                    <p>{d.text}</p>
+                  </details>
+                ))}
+              </div>
+              <footer>
+                <Link
+                  className="button"
+                  to={"/contact?package=" + encodeURIComponent(plan.title)}
+                >
+                  اطلب عرض سعر <ArrowUpLeft size={18} />
+                </Link>
+              </footer>
+            </div>
+          )}
+        </dialog>{" "}
         <p className="pricing-note">
           الأسعار بالريال القطري وهي أسعار بداية. تُعتمد التكلفة والمدة النهائية
           حسب نطاق مشروعك وجاهزية المحتوى. الدومين والاستضافة منفصلان.
         </p>
-        <section
-          className="package-agreement"
-          aria-labelledby="package-agreement-title"
-        >
-          <h2 id="package-agreement-title">تفاصيل نحسمها قبل البدء.</h2>
+        <details className="package-agreement plan-agreement">
+          <summary>ما الذي نحدّده قبل بدء المشروع؟</summary>
           <p>
             عرض السعر يوضح لك المخرجات والحدود، لتعرف ما ستستلمه وما تحتاج إلى
             تجهيزه.
@@ -247,7 +183,7 @@ export default function Packages() {
               </dd>
             </div>
           </dl>
-        </section>
+        </details>
         <section className="faq-section section">
           <div>
             <h2>أسئلة قبل البداية.</h2>

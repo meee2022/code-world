@@ -1,3 +1,4 @@
+import { usePages } from "../hub/pages";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { useMutation } from "convex/react";
@@ -10,7 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "../../convex/_generated/api";
 import { useSettings } from "../hooks/useSettings";
-import { SERVICES } from "../data/site";
+import { useCatalog } from "../hub/catalog";
 import Seo from "../components/Seo";
 import { PageIntro } from "../components/Studio";
 const EMPTY = {
@@ -24,11 +25,17 @@ const EMPTY = {
   website: "",
 };
 export default function Contact() {
+  const pages = usePages();
+  const { services: SERVICES, plans } = useCatalog();
   const settings = useSettings();
   const submit = useMutation(api.contact.submit);
   const [params] = useSearchParams();
   const requested = params.get("package") || params.get("service") || "";
-  const [form, setForm] = useState({ ...EMPTY, service: requested });
+  const [form, setForm] = useState({
+    ...EMPTY,
+    message: (params.get("brief") || "").slice(0, 500),
+    service: requested,
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -93,9 +100,7 @@ export default function Contact() {
   const options = [
     ...new Set([
       ...SERVICES.map((s) => s.title),
-      "خدمة مفردة",
-      "باقة الأعمال",
-      "الإطلاق الرقمي الكامل",
+      ...plans.map((p) => p.title),
       "أخرى",
       ...(requested ? [requested] : []),
     ]),
@@ -108,16 +113,13 @@ export default function Contact() {
         description="تحدث مع كود وورلد عن مشروعك عبر النموذج أو واتساب. مواقع وتطبيقات وهوية بصرية في قطر."
       />
       <div className="container contact-page">
-        <PageIntro title="الأفكار الكبيرة، تبدأ بمحادثة.">
-          احكِ لنا عن مشروعك وما تريد الوصول إليه. نقرأ التفاصيل ونرتّب معك
-          الخطوة التالية.
+        <PageIntro title={pages.contact.title[1]}>
+          {pages.contact.intro[1]}
         </PageIntro>
         <div className="contact-layout">
           <aside className="contact-aside">
-            <h2>يسعدنا أن نسمع فكرتك.</h2>
-            <p>
-              فكرة أولية أو مشروع جاهز للتطوير؟ نساعدك على تحديد نقطة البداية.
-            </p>
+            <h2>{pages.contact.headline[1]}</h2>
+            <p>{pages.contact.text[1]}</p>
             <a
               className="contact-channel"
               href={`https://wa.me/${settings.whatsapp}`}
@@ -168,10 +170,7 @@ export default function Contact() {
               <div className="contact-success" ref={successRef} tabIndex={-1}>
                 <CheckCircle2 size={48} strokeWidth={1.3} aria-hidden="true" />
                 <h2>وصلت فكرتك إلى كود وورلد.</h2>
-                <p>
-                  شكرًا لمشاركة التفاصيل. سنتواصل معك عبر البيانات التي أرسلتها
-                  لمناقشة الخطوة التالية.
-                </p>
+                <p>{pages.contact.success[1]}</p>
                 <button
                   className="button"
                   type="button"

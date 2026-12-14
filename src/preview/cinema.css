@@ -1,0 +1,256 @@
+.cinema {
+  background: var(--cream);
+  color: var(--ink);
+}
+.premiere {
+  color: var(--cream);
+  background:
+    url("./code.png") center 52% / cover no-repeat,
+    linear-gradient(105deg, #370718 0%, #490b20 48%, #611327 100%);
+  background-blend-mode: screen, normal;
+}
+.premiere > .container {
+  min-height: clamp(560px, 46.5vw, 860px);
+  display: flex;
+  align-items: center;
+}
+.pitch {
+  width: 45%;
+  padding-block: 60px;
+}
+.pitch .location {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--gold-light);
+  font-weight: 700;
+}
+.location:before {
+  content: "";
+  width: 42px;
+  height: 1px;
+  background: currentColor;
+}
+.pitch h1 {
+  font-size: clamp(56px, 6.1vw, 94px);
+  line-height: 1.15;
+  font-weight: 900;
+  margin: 24px 0 14px;
+  color: var(--cream);
+}
+.pitch h1 + p {
+  max-width: 490px;
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.85;
+  color: #e9d7cf;
+}
+.watch,
+.watch button,
+.collection-head,
+.collection-head > div,
+.cinema dialog > div,
+.cinema :is(.watch, .collection-head, dialog) a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.watch {
+  margin-top: 32px;
+  gap: 30px;
+}
+.watch button {
+  font-weight: 700;
+}
+.watch span,
+:is(.collection-head, .cinema dialog) button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e6c49287;
+  color: var(--gold-light);
+}
+.watch button:hover span,
+:is(.collection-head, .cinema dialog) button:hover,
+.cinema button[aria-pressed="true"] {
+  background: var(--maroon);
+}
+.collection {
+  padding: 36px 0 70px;
+  color: var(--maroon);
+}
+.collection-head {
+  margin-bottom: 26px;
+  gap: 32px;
+}
+.collection-head h2 {
+  font-size: clamp(30px, 3vw, 48px);
+  font-weight: 800;
+}
+.collection-head a {
+  color: var(--maroon);
+  font-weight: 700;
+  min-height: 44px;
+}
+.collection-head > div {
+  margin-inline-start: auto;
+}
+.stills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+.collection a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.cinema .collection-head button {
+  border-color: var(--line);
+  color: var(--maroon);
+}
+.cinema .collection-head button:hover {
+  color: var(--cream);
+}
+.cinema dialog a:hover {
+  color: #ffdaa8;
+}
+.cinema dialog {
+  margin: auto;
+  width: min(92vw, 960px);
+  background: var(--maroon-dark);
+  color: white;
+  padding: 12px 20px;
+  border: 1px solid #e6c49275;
+  border-radius: 18px;
+}
+.cinema dialog::backdrop {
+  background: #2a0913de;
+}
+.cinema dialog > div {
+  justify-content: space-between;
+}
+.cinema dialog > div:last-child {
+  justify-content: center;
+  gap: 4px;
+}
+.cinema dialog video {
+  width: 100%;
+  max-height: 65dvh;
+  display: block;
+  margin-block: 12px;
+}
+body:has(.cinema dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1100px) {
+  .pitch {
+    width: 48%;
+  }
+  .premiere {
+    background-position:
+      left center,
+      center;
+    background-size:
+      100% auto,
+      cover;
+  }
+  .watch {
+    gap: 16px;
+  }
+  .watch .button {
+    padding-inline: 18px;
+    gap: 12px;
+  }
+}
+@media (max-width: 850px) {
+  .premiere {
+    background:
+      linear-gradient(var(--maroon-dark) 0%, transparent 22%) bottom center /
+        100% 80.5vw no-repeat,
+      url("./code.png") left bottom / 143% auto no-repeat var(--maroon-dark);
+    background-blend-mode: normal, screen;
+  }
+  .premiere > .container {
+    min-height: 0;
+    padding-bottom: 73vw;
+  }
+  .pitch {
+    padding: 42px 0 0;
+    width: 100%;
+    text-align: center;
+  }
+  .pitch h1 {
+    font-size: clamp(46px, 11vw, 74px);
+    margin: 18px 0 10px;
+  }
+  .pitch h1 + p {
+    margin: auto;
+    font-size: 17px;
+  }
+  .pitch .location,
+  .watch {
+    justify-content: center;
+  }
+  .pitch .location {
+    font-size: 14px;
+  }
+  .location:before {
+    display: none;
+  }
+  .watch {
+    margin-top: 20px;
+    font-size: 15px;
+  }
+  .watch .button {
+    font-size: 15px;
+    padding: 12px;
+    min-height: 46px;
+    gap: 5px;
+  }
+  .watch button {
+    gap: 7px;
+  }
+  .stills {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stills > :nth-child(3) {
+    display: none;
+  }
+  .collection-head {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .collection-head > div {
+    gap: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .premiere {
+    background:
+      linear-gradient(var(--maroon-dark) 0%, transparent 19%) bottom center /
+        100% 93vw no-repeat,
+      url("./code.png") left bottom / 165% auto no-repeat var(--maroon-dark);
+    background-blend-mode: normal, screen;
+  }
+  .premiere > .container {
+    padding-bottom: 84vw;
+  }
+  .stills {
+    grid-template-columns: 1fr;
+  }
+  .stills > :nth-child(2) {
+    display: none;
+  }
+  .collection-head h2 {
+    font-size: 26px;
+  }
+  .collection-head a {
+    order: 3;
+    width: 100%;
+  }
+  .cinema dialog {
+    padding: 8px;
+  }
+}

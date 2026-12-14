@@ -1,0 +1,235 @@
+.project-grid .project-tile {
+  grid-template-rows: var(--stage) auto 1fr;
+}
+.project-grid .film-link {
+  position: relative;
+  align-self: end;
+  margin: 0 10px;
+  min-height: 48px;
+}
+.cw-film {
+  margin: auto;
+  border-radius: 18px;
+  background: var(--maroon-dark);
+  color: var(--cream);
+  width: min(95vw, 960px);
+  padding: 12px 20px;
+  max-height: 95dvh;
+}
+.cw-film::backdrop {
+  background: #180610dc;
+}
+.cw-film header,
+.cw-film a,
+.cw-film button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  font-weight: 700;
+}
+.cw-film header {
+  justify-content: space-between;
+  font-size: 18px;
+}
+.cw-film button {
+  justify-content: center;
+  min-width: 44px;
+  color: var(--gold-light);
+}
+.cw-film video {
+  width: 100%;
+  max-height: 68dvh;
+  background: var(--ink);
+  margin-block: 10px;
+  display: block;
+}
+.cw-film a {
+  color: var(--gold-light);
+  width: fit-content;
+}
+body:has(.cw-film[open]) {
+  overflow: hidden;
+}
+.pitch {
+  overflow-wrap: anywhere;
+}
+.cw-editor {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: clamp(335px, 29vw, 430px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--cream);
+}
+.cw-editor header,
+.cw-editor nav,
+.cw-editor button,
+.cw-editor a,
+.ed-bar,
+.cw-editor footer div,
+.ed-project,
+.cw-editor .ed-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cw-editor header {
+  grid-column: 1/-1;
+  padding: 16px 3%;
+  background: var(--paper);
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.cw-editor h1 {
+  font-weight: 800;
+  color: var(--maroon);
+  font-size: 23px;
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 22px;
+}
+.cw-editor a {
+  margin-inline-start: auto;
+  font-weight: 700;
+  color: var(--maroon);
+  min-height: 44px;
+}
+.cw-editor aside {
+  background: var(--paper);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  border-inline-end: 1px solid var(--line);
+}
+.cw-editor nav,
+.cw-editor footer {
+  padding: 16px;
+  border-block: 1px solid var(--line);
+}
+.cw-editor button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-weight: 700;
+  color: var(--maroon);
+  justify-content: center;
+}
+.cw-editor nav button {
+  flex: 1;
+}
+.cw-editor button:disabled {
+  opacity: 0.45;
+}
+.cw-editor button:enabled:hover {
+  background: var(--cream);
+}
+.cw-editor button[aria-pressed="true"],
+.cw-editor .ed-save,
+.cw-editor .ed-save:hover,
+.cw-editor button[aria-pressed="true"]:hover {
+  background: var(--maroon);
+  color: var(--paper);
+}
+.ed-fields {
+  overflow: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ed-fields label {
+  font-weight: 700;
+  display: grid;
+  gap: 6px;
+  color: var(--maroon-dark);
+}
+.ed-fields :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  border-radius: 9px;
+  min-height: 46px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 9px 11px;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.ed-fields input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--maroon);
+}
+.ed-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ed-project {
+  gap: 2px;
+}
+.cw-editor p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.cw-editor footer p {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.cw-editor footer div {
+  justify-content: space-between;
+  gap: 0;
+}
+.cw-editor section {
+  padding: 0 2vw 22px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ed-bar {
+  padding-block: 13px;
+}
+.ed-bar strong {
+  margin-inline-end: auto;
+}
+.cw-editor iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: 14px;
+  box-shadow: 0 10px 36px #4a0e1e15;
+  background: var(--paper);
+  margin: auto;
+  border: 1px solid var(--line);
+}
+.cw-editor iframe.ed-phone {
+  max-width: 390px;
+  border: 5px solid var(--ink);
+  border-radius: 26px;
+}
+@media (max-width: 800px) {
+  .cw-editor {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .cw-editor header {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cw-editor h1 {
+    font-size: 18px;
+    padding-inline-start: 10px;
+  }
+  .cw-editor section {
+    height: 85dvh;
+  }
+  .cw-editor footer div,
+  .ed-bar {
+    flex-wrap: wrap;
+  }
+  .cw-editor button {
+    padding-inline: 9px;
+  }
+}

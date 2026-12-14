@@ -1,7 +1,12 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+import {leadFields,topic,eventType} from "../shared/work";
 export default defineSchema({
+ studioContent:defineTable({topic,json:v.string(),revision:v.number()}).index("topic",["topic"]),
+ studioLeads:defineTable({...leadFields,updated:v.number(),access:v.optional(v.string()),expires:v.optional(v.number())}).index("access",["access"]).index("source",["source"]),
+ studioRenewals:defineTable({name:v.string(),due:v.string()}),
+ studioEvents:defineTable({day:v.string(),kind:eventType,slug:v.string(),count:v.number()}).index("daily",["day","kind","slug"]),
   // Private operational records. Never joined into public project or settings queries.
   agencyWebsiteRegistry: defineTable({
     name: v.string(),

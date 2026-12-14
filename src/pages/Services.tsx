@@ -1,9 +1,12 @@
+import { usePages } from "../hub/pages";
 import { Link } from "react-router-dom";
 import { ArrowUpLeft } from "lucide-react";
 import Seo from "../components/Seo";
 import { PageIntro, ServiceIcon, StudioCta } from "../components/Studio";
-import { SERVICES } from "../data/site";
+import { useCatalog } from "../hub/catalog";
 export default function Services() {
+  const pages = usePages();
+  const { services: SERVICES } = useCatalog();
   return (
     <>
       <Seo
@@ -12,9 +15,8 @@ export default function Services() {
         description="خدمات كود وورلد: المواقع والتطبيقات والبرامج والأنظمة والهوية البصرية والعروض التقديمية والفيديو والأبحاث والدعوات الرقمية."
       />
       <div className="container">
-        <PageIntro title="كل ما هو تقني، في عالم واحد.">
-          خدمات تتكامل لتمنح مشروعك حضورًا واضحًا ومتناسقًا. اختر ما تحتاجه
-          الآن، ونرتّب معك الخطوة التالية.
+        <PageIntro title={pages.services.title[1]}>
+          {pages.services.intro[1]}
         </PageIntro>
         <div className="service-editorial-list">
           {SERVICES.map((s) => (

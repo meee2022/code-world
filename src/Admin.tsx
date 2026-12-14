@@ -1645,6 +1645,7 @@ export default function Admin() {
 
         {/* Content */}
         <main className="flex-1 p-6">
+          {import.meta.env.VITE_STUDIO_CONNECTED==="true" && <a className="admin-primary inline-flex p-3 mb-4 rounded-xl" href="/hub">مركز الإدارة والتجديدات والتحليلات ↖</a>}
           {activeNav === "settings" && <SettingsPanel token={adminToken} />}
           {activeNav === "projects" && <ProjectsPanel token={adminToken} />}
           {activeNav === "documents" && <DocumentsPanel token={adminToken} />}

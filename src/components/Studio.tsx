@@ -1,3 +1,4 @@
+import { usePages } from "../hub/pages";
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -11,7 +12,12 @@ import {
   BookOpen,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { createContext, useContext } from "react";
 import type { AgencyProject } from "../../shared/projects";
+
+export const ProjectActions = createContext<
+  ((project: AgencyProject) => React.ReactNode) | null
+>(null);
 
 export function ServiceIcon({ name }: { name: string }) {
   const Icon =
@@ -51,6 +57,7 @@ export function ProjectTile({
   headingLevel?: "h2" | "h3";
 }) {
   const Heading = headingLevel;
+  const actions = useContext(ProjectActions);
   return (
     <article className={`project-tile ${large ? "project-tile-large" : ""}`}>
       <div
@@ -84,6 +91,7 @@ export function ProjectTile({
         </span>
         <p>{project.descriptionAr}</p>
       </div>
+      {actions?.(project)}
     </article>
   );
 }
@@ -170,16 +178,17 @@ export function DeviceStage({
 }
 
 export function StudioCta() {
+  const pages = usePages();
   return (
     <section className="studio-cta">
       <GoldCurves className="cta-curves" />
       <div className="container cta-inner">
         <div>
-          <h2>كل فكرة تستحق عالمًا.</h2>
-          <p>شاركنا ما تطمح إليه، ولنبدأ من الخطوة المناسبة لمشروعك.</p>
+          <h2>{pages.common.cta[1]}</h2>
+          <p>{pages.common.body[1]}</p>
         </div>
         <Link className="button button-cream" to="/contact">
-          نتحدث عن مشروعك <ArrowLeft size={20} aria-hidden="true" />
+          {pages.common.button[1]} <ArrowLeft size={20} aria-hidden="true" />
         </Link>
         <img
           src="/cw-globe-ondark.svg"

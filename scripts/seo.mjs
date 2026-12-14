@@ -8,6 +8,10 @@ const env = {
   ...loadEnv("production", process.cwd(), "VITE_"),
   ...process.env,
 };
+if (env.CF_PAGES === "1" && env.CF_PAGES_BRANCH === "master") {
+  env.VITE_SITE_URL ??= "https://codeworld.qa";
+  env.VITE_CONVEX_URL ??= "https://compassionate-fly-938.convex.cloud";
+}
 const origin = env.VITE_SITE_URL?.replace(/\/$/, "");
 if (
   origin &&

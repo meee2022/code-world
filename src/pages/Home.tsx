@@ -1,3 +1,4 @@
+import { PlanShelf } from "../components/PlanShelf";
 import { ArrowLeft, ArrowUpLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { sortPortfolioProjects } from "../../shared/projects";
@@ -22,10 +23,16 @@ const SERVICE_SHOTS: Record<string, string> = {
 };
 
 const STEPS = [
-  { t: "نفهم مشروعك", d: "نتعرف على الفكرة والجمهور والأولويات ونحدد نطاق العمل." },
+  {
+    t: "نفهم مشروعك",
+    d: "نتعرف على الفكرة والجمهور والأولويات ونحدد نطاق العمل.",
+  },
   { t: "نصمّم التجربة", d: "نرتب المحتوى ونبني لغة بصرية تعكس هوية مشروعك." },
   { t: "نطوّر ونختبر", d: "نحول التصميم إلى منتج ونراجع التجربة على الأجهزة." },
-  { t: "نطلق ونتابع", d: "نسلّم المشروع ونتابع معك حسب نطاق الدعم المتفق عليه." },
+  {
+    t: "نطلق ونتابع",
+    d: "نسلّم المشروع ونتابع معك حسب نطاق الدعم المتفق عليه.",
+  },
 ];
 
 export default function Home() {
@@ -135,6 +142,7 @@ export default function Home() {
         )}
       </section>
 
+      <PlanShelf />
       <section className="services-dark" aria-labelledby="services-title">
         <GoldCurves className="services-curves" />
         <div className="container section">
@@ -237,7 +245,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="approach-band section" aria-labelledby="approach-title">
+      <section
+        className="approach-band section"
+        aria-labelledby="approach-title"
+      >
         <div className="container approach">
           <div>
             <span className="eyebrow eyebrow-dark">طريقتنا</span>

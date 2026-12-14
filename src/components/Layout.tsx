@@ -1,3 +1,4 @@
+import { usePages } from "../hub/pages";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import {
@@ -20,6 +21,7 @@ import { useSettings } from "../hooks/useSettings";
 import Logo from "./Logo";
 
 export default function Layout({ children }: { children?: React.ReactNode }) {
+  const pages = usePages();
   const [open, setOpen] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
   const mainContent = useRef<HTMLElement>(null);
@@ -154,7 +156,7 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
               <Link to="/" aria-label={SITE_NAME}>
                 <Logo size={22} inverse />
               </Link>
-              <p>نكتب الكود.. ونبني عالمك.</p>
+              <p>{pages.common.slogan[1]}</p>
             </div>
             <nav className="footer-nav" aria-label="روابط التذييل">
               {NAV.map((n) => (

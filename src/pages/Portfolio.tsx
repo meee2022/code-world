@@ -1,3 +1,4 @@
+import { usePages } from "../hub/pages";
 import { useSearchParams } from "react-router-dom";
 import Seo from "../components/Seo";
 import {
@@ -9,6 +10,7 @@ import {
 import { useProjects } from "../hooks/useProjects";
 
 export default function Portfolio() {
+  const pages = usePages();
   const { projects, loading } = useProjects();
   const [params, setParams] = useSearchParams();
   const categories = ["الكل", ...new Set(projects.map((p) => p.category))];
@@ -25,9 +27,8 @@ export default function Portfolio() {
         description="اكتشف أعمال كود وورلد: مواقع وتطبيقات وهويات بصرية، مع صور المشاريع وتفاصيل تنفيذها."
       />
       <div className="container">
-        <PageIntro title="لكل مشروع حكاية. ولكل حكاية عالم.">
-          مجموعة من المواقع والتطبيقات والتجارب التي صممناها وطورناها. افتح أي
-          مشروع لتعرفه عن قرب.
+        <PageIntro title={pages.portfolio.title[1]}>
+          {pages.portfolio.intro[1]}
         </PageIntro>
         <div className="portfolio-toolbar">
           <div
