@@ -309,7 +309,7 @@ export function Editor({
             </>
           )}
         </div>
-        <footer>
+        <footer data-dirty={dirty}>
           <p role="status">
             {notice ||
               (dirty

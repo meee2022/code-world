@@ -2,7 +2,7 @@ import { PagesEditor } from "./pages";
 import { FileText } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { makeFunctionReference, type FunctionReturnType } from "convex/server";
 import {
   Users,
@@ -85,9 +85,15 @@ export function PrivateView({ editor = false }: { editor?: boolean }) {
   );
   if (connected && (!valid || (editor && home === undefined)))
     return (
-      <div className="hub container section">
+      <div className="hub hub-access container section">
+        <Logo size={22} />
         {!token || valid === false ? (
-          <a href="/admin">تسجيل دخول الإدارة</a>
+          <>
+            <h1>{editor ? "تحرير الرئيسية" : "مركز الإدارة"}</h1>
+            <a className="button hub-primary" href="/admin">
+              تسجيل دخول الإدارة
+            </a>
+          </>
         ) : (
           "جارٍ تحميل اللوحة…"
         )}
@@ -108,7 +114,9 @@ function Hub({ token }: { token: string }) {
   const remote = useQuery(hub.overview, connected ? { token } : "skip");
   const leads = useQuery(api.contact.list, connected ? { token } : "skip");
   const [sandbox, refresh] = useState(demo);
-  const [tab, go] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const sections = ["clients", "catalog", "renewals", "analytics", "pages"];
+  const tab = Math.max(0, sections.indexOf(params.get("tab") ?? "clients"));
   const data = remote ?? sandbox;
   const alerts =
     [...data.sites, ...data.renewals].filter((x) => daysLeft(x.due) <= 30)
@@ -134,7 +142,7 @@ function Hub({ token }: { token: string }) {
   const icons = [Users, Layers, CalendarClock, ChartColumn, FileText];
   if (connected && !remote) return <p>جارٍ تحميل البيانات…</p>;
   return (
-    <main className="hub">
+    <main className="hub hub-workspace">
       <header>
         <div className="container hub-row">
           <Link to="/">
@@ -156,7 +164,7 @@ function Hub({ token }: { token: string }) {
             نسخة تجريبية على هذا المتصفح. استخدم بيانات وهمية فقط.
           </p>
         )}
-        <nav>
+        <nav aria-label="أقسام مركز الإدارة">
           {titles.map((t, i) => {
             const Icon = icons[i];
             return (
@@ -164,7 +172,7 @@ function Hub({ token }: { token: string }) {
                 key={i}
                 aria-pressed={i === tab}
                 onClick={() => {
-                  go(i);
+                  setParams(i ? { tab: sections[i] } : {});
                   if (!connected) refresh(demo());
                 }}
               >
@@ -175,7 +183,11 @@ function Hub({ token }: { token: string }) {
             );
           })}
         </nav>
-        <h1>{titles[tab]}</h1>
+        <div className="hub-heading">
+          <h1>{titles[tab]}</h1>
+          {tab === 0 && <span>{data.leads.length} مشروع</span>}
+          {tab === 2 && <span>{alerts} تنبيهات</span>}
+        </div>
         {tab === 4 ? (
           <PagesEditor token={token} />
         ) : tab === 0 ? (
@@ -200,6 +212,7 @@ function CRM({
   contacts: {
     _id: Id<"agencyContactRequests">;
     name: string;
+    phone: string;
     service?: string;
     message: string;
   }[];
@@ -324,7 +337,14 @@ function CRM({
             </button>
           ))}
         {contacts
-          .filter((c) => !data.leads.some((l) => l.source === c._id))
+          .filter(
+            (c) =>
+              !data.leads.some((l) => l.source === c._id) &&
+              [c.name, c.service, c.phone]
+                .join(" ")
+                .toLowerCase()
+                .includes(query.trim().toLowerCase()),
+          )
           .map((c) => (
             <button
               key={c._id}
@@ -530,7 +550,7 @@ function Renewals({ token, data }: Props) {
         {rows.map((row, i) => {
           const left = daysLeft(row.due);
           return (
-            <div className="hub-line" key={i}>
+            <div className="hub-line hub-due" data-urgent={left <= 30} key={i}>
               <strong>{row.name}</strong>
               <time dir="ltr">{row.due}</time>
               <b>

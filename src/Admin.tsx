@@ -4,7 +4,25 @@ import { api } from "../convex/_generated/api";
 import DocumentsPanel from "./admin/DocumentsPanel";
 import WebsiteRegistry from "./admin/WebsiteRegistry";
 import { useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, LockKeyhole, Search, X } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Search,
+  X,
+  Users,
+  Layers,
+  CalendarClock,
+  ChartColumn,
+  FileText,
+  Monitor,
+  CircleCheck,
+  Archive,
+  Inbox,
+  Bell,
+  MessageCircle,
+  ArrowLeft,
+} from "lucide-react";
 import { ConvexError } from "convex/values";
 import "./admin/admin.css";
 
@@ -165,32 +183,49 @@ const Icons = {
 };
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
+const studioLinks = [
+  { href: "/hub", label: "متابعة العملاء", Icon: Users },
+  {
+    href: "/hub?tab=renewals",
+    label: "التجديدات والمتابعة",
+    Icon: CalendarClock,
+  },
+  { href: "/hub?tab=analytics", label: "تحليلات الموقع", Icon: ChartColumn },
+  { href: "/hub?tab=catalog", label: "الخدمات والباقات", Icon: Layers },
+  { href: "/hub?tab=pages", label: "محتوى الصفحات", Icon: FileText },
+  { href: "/editor", label: "تحرير الرئيسية", Icon: Monitor },
+];
+
 function StatCard({
+  active,
+  onClick,
   label,
   value,
-  sub,
   icon,
 }: {
   label: string;
   value: string;
-  sub?: string;
   icon: React.ReactNode;
+  active: boolean;
+  onClick: () => void;
 }) {
   return (
-    <div className="admin-stat">
+    <button
+      className="admin-stat"
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+    >
       <div className="flex items-center justify-between gap-3 mb-3">
         <span className="admin-stat-icon" aria-hidden="true">
           {icon}
         </span>
-        {sub && (
-          <span className="text-xs text-[var(--admin-muted)]">{sub}</span>
-        )}
       </div>
       <div className="admin-stat-value" dir="ltr">
         {value}
       </div>
       <div className="admin-stat-label">{label}</div>
-    </div>
+    </button>
   );
 }
 
@@ -1034,7 +1069,12 @@ function ProjectsPanel({ token }: { token: string }) {
                 <img
                   src={p.imageUrl}
                   alt={p.titleAr}
-                  className="w-full h-full object-cover object-top"
+                  loading="lazy"
+                  className={
+                    p.phone
+                      ? "admin-phone-shot"
+                      : "w-full h-full object-cover object-top"
+                  }
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-[var(--admin-muted)] text-xs">
@@ -1067,7 +1107,7 @@ function ProjectsPanel({ token }: { token: string }) {
             <div className="p-4">
               <h3 className="font-bold text-[var(--admin-ink)] text-sm mb-1">
                 {p.titleAr}{" "}
-                {!p.isActive && <span className="text-amber-200">— مؤرشف</span>}
+                {!p.isActive && <span className="admin-archived">مؤرشف</span>}
               </h3>
               <p className="text-xs text-[var(--admin-muted)] line-clamp-2 mb-3">
                 {p.descriptionAr}
@@ -1148,21 +1188,20 @@ function AdminLogin({ onSuccess }: { onSuccess: (token: string) => void }) {
 
   return (
     <main
-      className="admin-theme min-h-screen bg-[var(--admin-bg)] text-[var(--admin-ink)] flex items-center justify-center px-5 py-8"
+      className="admin-theme admin-login min-h-screen bg-[var(--admin-bg)] text-[var(--admin-ink)] flex items-center justify-center px-5 py-8"
       dir="rtl"
     >
       <section className="relative w-full max-w-md rounded-3xl border border-[var(--admin-line)] bg-[var(--admin-surface)] p-7 sm:p-9">
-        <div
-          className="w-12 h-12 rounded-2xl bg-[#EBDDC6] text-[#7A1630] flex items-center justify-center mb-6"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 20 20" className="w-6 h-6" fill="currentColor">
-            <path d="M10 2L3 7v11h5v-5h4v5h5V7L10 2z" />
-          </svg>
+        <div className="admin-login-brand">
+          <img src="/cw-globe-ondark.svg" width="50" height="50" alt="" />
+          <strong lang="en" dir="ltr">
+            CODE WORLD
+          </strong>
         </div>
         <h1 className="text-3xl font-bold mb-2">تسجيل دخول الإدارة</h1>
         <p className="text-[var(--admin-muted)] text-sm leading-7 mb-7">
-          أدخل البريد الإلكتروني وكلمة المرور لحساب الإدارة للوصول إلى لوحة كود وورلد.
+          أدخل البريد الإلكتروني وكلمة المرور لحساب الإدارة للوصول إلى لوحة كود
+          وورلد.
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -1314,6 +1353,19 @@ export default function Admin() {
   const [messageStatus, setMessageStatus] = useState("all");
   const [notifOpen, setNotifOpen] = useState(false);
 
+  const details = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selectedInquiry && details.current) {
+      details.current.focus({ preventScroll: true });
+      details.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [selectedInquiry?._id]);
+  function filterInbox(status: string) {
+    setMessageStatus(status);
+    setMessageSearch("");
+    setSelectedInquiry(null);
+    setActiveNav("messages");
+  }
   const inquiries =
     useQuery(
       api.contact.list,
@@ -1424,9 +1476,6 @@ export default function Admin() {
         id="admin-navigation"
         data-open={sidebarOpen}
         className={`admin-sidebar ${sidebarOpen ? "w-64" : "w-20"} flex-shrink-0 flex flex-col transition-colors duration-300 fixed inset-y-0 right-0 z-30 border-l border-[var(--admin-line)]`}
-        style={{
-          background: "var(--admin-surface)",
-        }}
       >
         {/* Logo */}
         <div className="h-16 flex items-center px-5 border-b border-[var(--admin-line)]">
@@ -1461,14 +1510,24 @@ export default function Admin() {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav
+          aria-label="أقسام الإدارة"
+          className="flex-1 p-3 space-y-1 overflow-y-auto"
+        >
           {navItems.map((item) => (
             <button
               key={item.id}
               aria-label={item.label}
               title={item.label}
               aria-current={activeNav === item.id ? "page" : undefined}
-              onClick={() => setActiveNav(item.id)}
+              onClick={() => {
+                if (item.id === "messages" || item.id === "dashboard") {
+                  setMessageSearch("");
+                  setMessageStatus("all");
+                  setSelectedInquiry(null);
+                }
+                setActiveNav(item.id);
+              }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors group relative ${
                 activeNav === item.id
                   ? "text-[#7A1630]"
@@ -1497,12 +1556,24 @@ export default function Admin() {
               ) : null}
             </button>
           ))}
+          {import.meta.env.VITE_STUDIO_CONNECTED === "true" && (
+            <div className="admin-studio-links">
+              {sidebarOpen && <p>العملاء والمحتوى</p>}
+              {studioLinks.map(({ href, label, Icon }) => (
+                <a key={href} href={href} title={label} aria-label={label}>
+                  <Icon size={20} aria-hidden="true" />
+                  {sidebarOpen && label}
+                </a>
+              ))}
+            </div>
+          )}
         </nav>
 
         {/* Bottom */}
         <div className="p-3 border-t border-[var(--admin-line)] space-y-1">
           <a
             href="/"
+            aria-label="عرض الموقع"
             target="_blank"
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-[var(--admin-muted)] hover:text-[var(--admin-ink)] hover:bg-[var(--admin-subtle)] transition-colors"
           >
@@ -1510,6 +1581,7 @@ export default function Admin() {
             {sidebarOpen && <span>عرض الموقع</span>}
           </a>
           <button
+            aria-label="تسجيل الخروج"
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-red-800 hover:text-red-800 hover:bg-red-500/[0.06] transition-colors"
           >
@@ -1645,7 +1717,25 @@ export default function Admin() {
 
         {/* Content */}
         <main className="flex-1 p-6">
-          {import.meta.env.VITE_STUDIO_CONNECTED==="true" && <a className="admin-primary inline-flex p-3 mb-4 rounded-xl" href="/hub">مركز الإدارة والتجديدات والتحليلات ↖</a>}
+          {activeNav === "dashboard" && (
+            <section className="admin-overview">
+              <div>
+                <h2>ملخص الاستفسارات</h2>
+                <p>
+                  {newCount
+                    ? "راجع الرسائل الجديدة وتابع طلبات العملاء."
+                    : "لا توجد رسائل جديدة بانتظار الرد."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => filterInbox(newCount ? "new" : "all")}
+              >
+                {newCount ? "مراجعة الجديد" : "كل الرسائل"}{" "}
+                <ArrowLeft size={18} />
+              </button>
+            </section>
+          )}
           {activeNav === "settings" && <SettingsPanel token={adminToken} />}
           {activeNav === "projects" && <ProjectsPanel token={adminToken} />}
           {activeNav === "documents" && <DocumentsPanel token={adminToken} />}
@@ -1658,84 +1748,35 @@ export default function Admin() {
 
           {(activeNav === "dashboard" || activeNav === "messages") && (
             <>
-              {/* Stats */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <StatCard
-                  label="إجمالي الاستفسارات"
-                  value={String(inquiries.length)}
-
-                  icon={
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                    >
-                      <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                  }
-                />
-                <StatCard
-                  label="استفسارات جديدة"
-                  value={String(newCount)}
-                  sub={newCount > 0 ? "تحتاج رد" : "لا يوجد جديد"}
-
-                  icon={
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                    >
-                      <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                  }
-                />
-                <StatCard
-                  label="تم التواصل"
-                  value={String(
-                    inquiries.filter((i: any) => i.status === "contacted")
-                      .length,
-                  )}
-
-                  icon={
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                    >
-                      <path d="M5 13l4 4L19 7" />
-                    </svg>
-                  }
-                />
-                <StatCard
-                  label="مغلقة"
-                  value={String(
-                    inquiries.filter((i: any) => i.status === "closed").length,
-                  )}
-
-                  icon={
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                    >
-                      <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  }
-                />
+              <div className="admin-stats">
+                {[
+                  { key: "all", label: "إجمالي الاستفسارات", Icon: Inbox },
+                  { key: "new", label: "استفسارات جديدة", Icon: Bell },
+                  {
+                    key: "contacted",
+                    label: "تم التواصل",
+                    Icon: MessageCircle,
+                  },
+                  { key: "closed", label: "مغلقة", Icon: Archive },
+                ].map(({ key, label, Icon }) => (
+                  <StatCard
+                    key={key}
+                    label={label}
+                    icon={<Icon size={21} />}
+                    active={activeNav === "messages" && messageStatus === key}
+                    onClick={() => filterInbox(key)}
+                    value={String(
+                      key === "all"
+                        ? inquiries.length
+                        : inquiries.filter((i) => i.status === key).length,
+                    )}
+                  />
+                ))}
               </div>
-
               <div
                 className={
                   activeNav === "dashboard"
-                    ? "grid lg:grid-cols-3 gap-5"
+                    ? "admin-dashboard grid lg:grid-cols-3 gap-5"
                     : "grid gap-5"
                 }
               >
@@ -1754,7 +1795,7 @@ export default function Admin() {
                       الاستفسارات
                     </h2>
                     <span className="text-xs text-[var(--admin-muted)]">
-                      {inquiries.length} رسالة
+                      {visibleInquiries.length} رسالة
                     </span>
                   </div>
                   <div
@@ -1769,7 +1810,10 @@ export default function Admin() {
                         type="search"
                         autoComplete="off"
                         value={messageSearch}
-                        onChange={(e) => setMessageSearch(e.target.value)}
+                        onChange={(e) => {
+                          setMessageSearch(e.target.value);
+                          setSelectedInquiry(null);
+                        }}
                         placeholder="ابحث بالاسم، الهاتف أو الخدمة…"
                       />
                     </label>
@@ -1777,7 +1821,10 @@ export default function Admin() {
                       <span>الحالة</span>
                       <select
                         value={messageStatus}
-                        onChange={(e) => setMessageStatus(e.target.value)}
+                        onChange={(e) => {
+                          setMessageStatus(e.target.value);
+                          setSelectedInquiry(null);
+                        }}
                       >
                         <option value="all">كل الرسائل</option>
                         <option value="new">جديد</option>
@@ -1794,7 +1841,7 @@ export default function Admin() {
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
+                      <table className="admin-inbox w-full text-sm">
                         <thead>
                           <tr style={{ background: "var(--admin-surface)" }}>
                             <th className="text-right px-5 py-3 text-xs font-bold text-[var(--admin-muted)]">
@@ -1880,19 +1927,21 @@ export default function Admin() {
                                     onClick={() =>
                                       updateStatus(inq._id, "contacted")
                                     }
+                                    title="تم التواصل"
                                     aria-label="تحديد الاستفسار كتم التواصل"
                                     className="min-h-11 min-w-11 rounded-lg text-[var(--admin-muted)] hover:text-[#26724c] hover:bg-[#26724c]/10 transition-colors"
                                   >
-                                    {Icons.edit}
+                                    <CircleCheck size={18} />
                                   </button>
                                   <button
                                     onClick={() =>
                                       updateStatus(inq._id, "closed")
                                     }
+                                    title="إغلاق الاستفسار"
                                     aria-label="إغلاق الاستفسار"
                                     className="min-h-11 min-w-11 rounded-lg text-[var(--admin-muted)] hover:text-red-800 hover:bg-red-500/10 transition-colors"
                                   >
-                                    {Icons.trash}
+                                    <Archive size={18} />
                                   </button>
                                 </div>
                               </td>
@@ -1905,6 +1954,8 @@ export default function Admin() {
 
                   {selectedInquiry && (
                     <div
+                      ref={details}
+                      tabIndex={-1}
                       className="admin-inquiry-details border-t border-[var(--admin-line)] px-6 py-4"
                       style={{ background: "var(--admin-surface)" }}
                     >

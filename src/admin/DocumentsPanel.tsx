@@ -565,6 +565,7 @@ export default function DocumentsPanel({ token }: { token: string }) {
                   </td>
                   <td className="p-3">
                     <select
+                      aria-label={`حالة المستند ${d.number}`}
                       value={d.status}
                       onChange={(e) =>
                         setStatus({
