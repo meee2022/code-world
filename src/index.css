@@ -2548,3 +2548,59 @@ html:has(.site-shell) {
     padding-inline: 14px 0;
   }
 }
+
+/* Floating WhatsApp button */
+.whatsapp-float {
+  position: fixed;
+  inset-inline-end: max(18px, env(safe-area-inset-left));
+  inset-block-end: max(18px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #1fa855;
+  color: #fff;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.12),
+    0 8px 22px rgb(31 168 85 / 0.35);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  animation: whatsapp-in 0.4s ease-out 0.6s both;
+}
+.whatsapp-float:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 4px 8px rgb(0 0 0 / 0.14),
+    0 12px 28px rgb(31 168 85 / 0.45);
+}
+.whatsapp-float:active {
+  transform: translateY(0) scale(0.96);
+}
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+@keyframes whatsapp-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (max-width: 850px) {
+  .whatsapp-float {
+    width: 52px;
+    height: 52px;
+  }
+  .footer-bottom {
+    padding-bottom: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float {
+    animation: none;
+    transition: none;
+  }
+}

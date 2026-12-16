@@ -280,6 +280,15 @@ export default function Layout({ children }: { children?: React.ReactNode }) {
           </div>
         </div>
       </footer>
+      <a
+        className="whatsapp-float"
+        aria-label="راسلنا على واتساب"
+        href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent("مرحبًا كود وورلد، أود التحدث عن مشروعي.")}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <MessageCircle size={26} aria-hidden="true" />
+      </a>
     </div>
   );
 }
