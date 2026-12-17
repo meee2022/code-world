@@ -18,6 +18,8 @@ export type RegistryInput = {
   domain: string;
   domainProvider: string;
   renewalDate: string;
+  /** First publish date; the client's yearly subscription renews on its anniversary. */
+  launchDate?: string;
   repositoryUrl: string;
   repositoryName: string;
   localPath?: string;
@@ -46,6 +48,7 @@ export const emptyRegistryInput = (): RegistryInput => ({
   domain: "",
   domainProvider: "",
   renewalDate: "",
+  launchDate: "",
   repositoryUrl: "",
   repositoryName: "",
   localPath: "",
@@ -65,6 +68,7 @@ export function registryInput(row: RegistryInput): RegistryInput {
     domain: row.domain,
     domainProvider: row.domainProvider,
     renewalDate: row.renewalDate,
+    launchDate: row.launchDate ?? "",
     repositoryUrl: row.repositoryUrl,
     repositoryName: row.repositoryName,
     localPath: row.localPath ?? "",
@@ -89,6 +93,20 @@ export function renewalDays(value: string, now = Date.now()) {
   if (!validCalendarDate(value)) return null;
   const today = new Date(now + 3 * 3600_000).toISOString().slice(0, 10);
   return Math.round((Date.parse(value) - Date.parse(today)) / 86_400_000);
+}
+/** Next yearly anniversary of the launch date (today counts), or "" when unknown. */
+export function nextSubscriptionDate(launchDate: string | undefined, now = Date.now()) {
+  if (!launchDate || !validCalendarDate(launchDate)) return "";
+  const today = new Date(now + 3 * 3600_000).toISOString().slice(0, 10);
+  const [, m, d] = launchDate.split("-");
+  let year = Number(today.slice(0, 4));
+  const at = (y: number) => {
+    // A Feb 29 launch renews on Feb 28 in other years.
+    const s = `${y}-${m}-${d}`;
+    return validCalendarDate(s) ? s : `${y}-${m}-28`;
+  };
+  if (at(year) < today) year++;
+  return at(year) <= launchDate ? at(Number(launchDate.slice(0, 4)) + 1) : at(year);
 }
 export function registrySearch(row: RegistryInput, term: string) {
   const query = term.trim().toLocaleLowerCase("ar");

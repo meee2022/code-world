@@ -40,6 +40,7 @@ import {
   registryInput,
   registrySearch,
   renewalDays,
+  nextSubscriptionDate,
   REGISTRY_STATUSES,
   type RegistryInput,
   type RegistryRecord,
@@ -98,6 +99,11 @@ class RegistryBoundary extends Component<
     );
   }
 }
+const formatDay = (value: string) =>
+  new Intl.DateTimeFormat("ar-QA", { dateStyle: "medium", timeZone: "UTC" }).format(
+    new Date(value),
+  );
+
 export default function WebsiteRegistry(props: {
   token: string;
   onDirtyChange?: (dirty: boolean) => void;
@@ -181,10 +187,11 @@ export function RegistryWorkspace({
     inspectorRef = useRef<HTMLDivElement>(null);
   const rows = records ?? [],
     active = rows.filter((r) => !r.archived);
-  const due = (r: RegistryRecord) => {
-    const days = renewalDays(r.renewalDate);
-    return days !== null && days <= 30;
-  };
+  const due = (r: RegistryRecord) =>
+    [r.renewalDate, nextSubscriptionDate(r.launchDate)].some((date) => {
+      const days = renewalDays(date);
+      return days !== null && days <= 30;
+    });
   const shown = rows
     .filter((r) => (filter === "archived" ? r.archived : !r.archived))
     .filter((r) =>
@@ -727,6 +734,8 @@ function RegistryDetails({
     return () => clearTimeout(timer);
   }, [reveal]);
   const days = renewalDays(row.renewalDate);
+  const subscriptionDate = nextSubscriptionDate(row.launchDate);
+  const subscriptionDays = renewalDays(subscriptionDate);
   useEffect(() => {
     const hide = () => {
       if (document.hidden) setReveal(false);
@@ -785,6 +794,24 @@ function RegistryDetails({
                     : days === 0
                       ? "الموعد اليوم"
                       : `بعد ${days} يومًا`}
+                </small>
+              )}
+            </span>
+          </p>
+        )}
+        {row.launchDate && (
+          <p
+            className={`registry-renewal ${subscriptionDays !== null && subscriptionDays <= 30 ? "is-due" : ""}`}
+          >
+            <CalendarDays size={17} aria-hidden="true" />
+            <span>
+              نُشر في {formatDay(row.launchDate)}، والاشتراك السنوي التالي:{" "}
+              {formatDay(subscriptionDate)}
+              {subscriptionDays !== null && (
+                <small>
+                  {subscriptionDays === 0
+                    ? "الموعد اليوم"
+                    : `بعد ${subscriptionDays} يومًا`}
                 </small>
               )}
             </span>
@@ -962,6 +989,7 @@ function RegistryEditor({
       | "domain"
       | "domainProvider"
       | "renewalDate"
+      | "launchDate"
       | "repositoryName"
       | "localPath"
       | "repositoryUrl"
@@ -984,7 +1012,7 @@ function RegistryEditor({
         type={type}
         required={key === "name"}
         maxLength={type === "url" ? 2000 : key === "localPath" ? 1000 : 250}
-        value={form[key]}
+        value={form[key] ?? ""}
         onChange={(e) => set(key, e.target.value)}
         dir={
           type === "url" || key === "domain" || key === "localPath" || type === "date" ? "ltr" : "auto"
@@ -1066,6 +1094,7 @@ function RegistryEditor({
             "Cloudflare، Q Host…",
           )}
           {textField("renewalDate", "تاريخ التجديد المسجّل", "date")}
+          {textField("launchDate", "تاريخ النشر (بداية الاشتراك السنوي)", "date")}
         </div>
       </fieldset>
       <fieldset>

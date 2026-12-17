@@ -15,6 +15,7 @@ export default defineSchema({
     domain: v.string(),
     domainProvider: v.string(),
     renewalDate: v.string(),
+    launchDate: v.optional(v.string()),
     repositoryUrl: v.string(),
     repositoryName: v.string(),
     localPath: v.optional(v.string()),

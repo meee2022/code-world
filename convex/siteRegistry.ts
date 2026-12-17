@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query } from "./_generated/server";
 import { ConvexError, v } from "convex/values";
 import { requireAdmin } from "./adminAuth";
 import {
@@ -14,6 +14,7 @@ const fields = {
   domain: v.string(),
   domainProvider: v.string(),
   renewalDate: v.string(),
+  launchDate: v.optional(v.string()),
   repositoryUrl: v.string(),
   repositoryName: v.string(),
   localPath: v.optional(v.string()),
@@ -70,6 +71,7 @@ function validate(input: RegistryInput): RegistryInput {
     domainProvider: input.domainProvider.trim(),
     repositoryName: input.repositoryName.trim(),
     localPath: (input.localPath ?? "").trim(),
+    launchDate: (input.launchDate ?? "").trim(),
     credentialReference: input.credentialReference.trim(),
     notes: input.notes.trim(),
     recordKey: input.recordKey?.trim() || undefined,
@@ -94,6 +96,8 @@ function validate(input: RegistryInput): RegistryInput {
     throw new ConvexError("بعض البيانات طويلة جدًا. اختصرها قبل الحفظ.");
   if (d.renewalDate && !validCalendarDate(d.renewalDate))
     throw new ConvexError("راجع تاريخ تجديد الدومين.");
+  if (d.launchDate && !validCalendarDate(d.launchDate))
+    throw new ConvexError("راجع تاريخ نشر الموقع.");
   if (
     d.domain &&
     !/^(?:[a-z0-9\u0600-\u06ff](?:[a-z0-9\u0600-\u06ff-]*[a-z0-9\u0600-\u06ff])?\.)+[a-z\u0600-\u06ff]{2,63}$/i.test(
@@ -283,5 +287,37 @@ export const addFromPortfolio = mutation({
       added++;
     }
     return { added };
+  },
+});
+
+// Bulk sync from a local project survey; run with `npx convex run siteRegistry:syncRecords`.
+export const syncRecords = internalMutation({
+  args: {
+    records: v.array(
+      v.object({ id: v.optional(v.id("agencyWebsiteRegistry")), ...fields }),
+    ),
+  },
+  handler: async (ctx, { records }) => {
+    const cleaned = records.map(({ id, ...input }) => ({ id, data: validate(input) }));
+    const now = Date.now();
+    let updated = 0,
+      added = 0;
+    for (const { id, data } of cleaned) {
+      const row = id && (await ctx.db.get(id));
+      if (row) {
+        await ctx.db.patch(row._id, { ...data, revision: row.revision + 1, updatedAt: now });
+        updated++;
+      } else {
+        await ctx.db.insert("agencyWebsiteRegistry", {
+          ...data,
+          archived: false,
+          revision: 1,
+          createdAt: now,
+          updatedAt: now,
+        });
+        added++;
+      }
+    }
+    return { updated, added };
   },
 });
