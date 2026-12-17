@@ -16,6 +16,7 @@ import type * as security from "../security.js";
 import type * as seed from "../seed.js";
 import type * as settings from "../settings.js";
 import type * as siteRegistry from "../siteRegistry.js";
+import type * as studio from "../studio.js";
 
 import type {
   ApiFromModules,
@@ -32,6 +33,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   settings: typeof settings;
   siteRegistry: typeof siteRegistry;
+  studio: typeof studio;
 }>;
 
 /**
