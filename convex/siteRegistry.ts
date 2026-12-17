@@ -7,7 +7,10 @@ import {
   type RegistryInput,
 } from "../shared/siteRegistry";
 
+import { operations } from "../shared/operationSchema";
+import { checkOperations, emptyOperations } from "../shared/operations";
 const fields = {
+  operations,
   name: v.string(),
   client: v.string(),
   siteUrl: v.string(),
@@ -114,6 +117,21 @@ function validate(input: RegistryInput): RegistryInput {
   )
     throw new ConvexError("استخدم حتى 20 وسمًا و20 حساب خدمة لكل موقع.");
   d.siteUrl = cleanUrl(d.siteUrl);
+  if (d.operations) {
+    if (!checkOperations(d.operations))
+      throw new ConvexError("راجع بيانات التشغيل وعناوين المهام.");
+    for (const [key, value] of Object.entries(d.operations.fields)) {
+      d.operations.fields[key] = key.endsWith("Url")
+        ? cleanUrl(value)
+        : value.trim();
+    }
+    for (const task of d.operations.tasks) {
+      if (task.due && !validCalendarDate(task.due))
+        throw new ConvexError("راجع تاريخ المهمة.");
+      task.title = task.title.trim();
+      task.owner = task.owner.trim();
+    }
+  }
   d.repositoryUrl = cleanUrl(d.repositoryUrl);
   d.services = d.services.map((s) => {
     if (
@@ -274,6 +292,9 @@ export const addFromPortfolio = mutation({
       await ctx.db.insert("agencyWebsiteRegistry", {
         ...emptyRegistryInput(),
         name: p.titleAr,
+        ...(!p.phone && siteUrl
+          ? { operations: { ...emptyOperations(), platforms: ["web"] } }
+          : {}),
         siteUrl,
         domain: siteUrl ? new URL(siteUrl).hostname : "",
         linkedProjectId: p._id,
@@ -298,14 +319,21 @@ export const syncRecords = internalMutation({
     ),
   },
   handler: async (ctx, { records }) => {
-    const cleaned = records.map(({ id, ...input }) => ({ id, data: validate(input) }));
+    const cleaned = records.map(({ id, ...input }) => ({
+      id,
+      data: validate(input),
+    }));
     const now = Date.now();
     let updated = 0,
       added = 0;
     for (const { id, data } of cleaned) {
       const row = id && (await ctx.db.get(id));
       if (row) {
-        await ctx.db.patch(row._id, { ...data, revision: row.revision + 1, updatedAt: now });
+        await ctx.db.patch(row._id, {
+          ...data,
+          revision: row.revision + 1,
+          updatedAt: now,
+        });
         updated++;
       } else {
         await ctx.db.insert("agencyWebsiteRegistry", {

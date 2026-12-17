@@ -1,4 +1,5 @@
 import { pageDefaults } from "../shared/pages";
+import { registryDeadlines } from "../shared/siteRegistry";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { requireAdmin } from "./adminAuth";
@@ -96,8 +97,14 @@ export const overview = query({
       ({ access, ...row }) => ({ ...row, shared: !!access }),
     );
     const sites = (await ctx.db.query("agencyWebsiteRegistry").collect())
-      .filter((x) => !x.archived && x.renewalDate)
-      .map((x) => ({ name: x.name, due: x.renewalDate }));
+      .filter((x) => !x.archived)
+      .flatMap((x) =>
+        registryDeadlines(x).map((r) => ({
+          name: x.name + " · " + r.name,
+          due: r.due,
+          registryId: x._id,
+        })),
+      );
     const invoices = (await ctx.db.query("agencyDocuments").collect())
       .filter(
         (d) =>

@@ -1,3 +1,4 @@
+import { checkOperations } from "./operations";
 import {
   emptyRegistryInput,
   REGISTRY_BACKUP_FORMAT,
@@ -37,6 +38,11 @@ export function parseRegistryBackup(raw: unknown): RegistryBackupRecord[] {
       throw new Error("يوجد سجل غير صالح في الملف.");
     const r = value as Record<string, unknown>,
       d = emptyRegistryInput();
+    if (r.operations !== undefined) {
+      if (!checkOperations(r.operations))
+        throw new Error("بيانات التشغيل غير صالحة.");
+      d.operations = r.operations;
+    }
     for (const key of [
       "name",
       "client",

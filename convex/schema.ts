@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import {operations} from "../shared/operationSchema";
 
 import {leadFields,topic,eventType} from "../shared/work";
 export default defineSchema({
@@ -9,6 +10,7 @@ export default defineSchema({
  studioEvents:defineTable({day:v.string(),kind:eventType,slug:v.string(),count:v.number()}).index("daily",["day","kind","slug"]),
   // Private operational records. Never joined into public project or settings queries.
   agencyWebsiteRegistry: defineTable({
+    operations,
     name: v.string(),
     client: v.string(),
     siteUrl: v.string(),

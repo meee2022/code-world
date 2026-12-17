@@ -1,3 +1,4 @@
+import { type Operations, labelFor, platforms, taskTypes } from "./operations";
 export const REGISTRY_STATUSES = {
   unknown: "لم تُحدد",
   live: "يعمل",
@@ -12,6 +13,7 @@ export type ServiceAccount = {
   dashboardUrl: string;
 };
 export type RegistryInput = {
+  operations?: Operations;
   name: string;
   client: string;
   siteUrl: string;
@@ -62,6 +64,7 @@ export const emptyRegistryInput = (): RegistryInput => ({
 });
 export function registryInput(row: RegistryInput): RegistryInput {
   return {
+    ...(row.operations ? { operations: row.operations } : {}),
     name: row.name,
     client: row.client,
     siteUrl: row.siteUrl,
@@ -95,7 +98,10 @@ export function renewalDays(value: string, now = Date.now()) {
   return Math.round((Date.parse(value) - Date.parse(today)) / 86_400_000);
 }
 /** Next yearly anniversary of the launch date (today counts), or "" when unknown. */
-export function nextSubscriptionDate(launchDate: string | undefined, now = Date.now()) {
+export function nextSubscriptionDate(
+  launchDate: string | undefined,
+  now = Date.now(),
+) {
   if (!launchDate || !validCalendarDate(launchDate)) return "";
   const today = new Date(now + 3 * 3600_000).toISOString().slice(0, 10);
   const [, m, d] = launchDate.split("-");
@@ -106,7 +112,43 @@ export function nextSubscriptionDate(launchDate: string | undefined, now = Date.
     return validCalendarDate(s) ? s : `${y}-${m}-28`;
   };
   if (at(year) < today) year++;
-  return at(year) <= launchDate ? at(Number(launchDate.slice(0, 4)) + 1) : at(year);
+  return at(year) <= launchDate
+    ? at(Number(launchDate.slice(0, 4)) + 1)
+    : at(year);
+}
+export function missingProjectData(row: RegistryInput) {
+  const missing: string[] = [];
+  const selected = row.operations?.platforms ?? [];
+  const fields = row.operations?.fields ?? {};
+  if (!selected.length) missing.push("المنصة");
+  if (!row.client) missing.push("العميل");
+  if (!fields.owner) missing.push("المسؤول");
+  if (!row.repositoryUrl && !row.localPath) missing.push("مصدر الكود");
+  if (selected.includes("web") && row.status === "live" && !row.siteUrl)
+    missing.push("رابط الموقع");
+  if (row.domain && !row.renewalDate) missing.push("تجديد الدومين");
+  for (const os of ["ios", "android"]) {
+    if (!selected.includes(os)) continue;
+    if (!fields[os + "Id"])
+      missing.push(os === "ios" ? "Bundle ID" : "Package name");
+    if (row.status === "live" && !fields[os + "Url"])
+      missing.push(os === "ios" ? "App Store" : "Google Play");
+  }
+  return missing;
+}
+export function registryDeadlines(row: RegistryInput, now = Date.now()) {
+  return [
+    { name: "الدومين", due: row.renewalDate },
+    { name: "الاشتراك السنوي", due: nextSubscriptionDate(row.launchDate, now) },
+    ...(row.operations?.tasks ?? [])
+      .filter((t) => !t.done)
+      .map((t) => ({
+        name: labelFor(taskTypes, t.kind) + " · " + t.title,
+        due: t.due,
+      })),
+  ]
+    .filter((r) => r.due)
+    .sort((a, b) => a.due.localeCompare(b.due));
 }
 export function registrySearch(row: RegistryInput, term: string) {
   const query = term.trim().toLocaleLowerCase("ar");
@@ -122,6 +164,13 @@ export function registrySearch(row: RegistryInput, term: string) {
       row.repositoryUrl,
       row.localPath ?? "",
       row.notes,
+      ...Object.values(row.operations?.fields ?? {}),
+      ...(row.operations?.platforms ?? []).map((p) => labelFor(platforms, p)),
+      ...(row.operations?.tasks ?? []).flatMap((t) => [
+        t.title,
+        t.owner,
+        labelFor(taskTypes, t.kind),
+      ]),
       ...row.tags,
       ...row.services.flatMap((s) => [s.provider, s.account, s.project]),
     ]

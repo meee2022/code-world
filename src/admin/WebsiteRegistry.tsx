@@ -51,6 +51,12 @@ import {
   parseRegistryBackup,
 } from "../../shared/registryBackup";
 import "./websiteRegistry.css";
+import { OperationsDetails, OperationsEditor } from "./Operations";
+import {
+  registryDeadlines,
+  missingProjectData,
+} from "../../shared/siteRegistry";
+import { platforms, labelFor } from "../../shared/operations";
 
 interface RegistryActions {
   save: (input: RegistryInput, row?: RegistryRecord) => Promise<string>;
@@ -100,9 +106,10 @@ class RegistryBoundary extends Component<
   }
 }
 const formatDay = (value: string) =>
-  new Intl.DateTimeFormat("ar-QA", { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(value),
-  );
+  new Intl.DateTimeFormat("ar-QA", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(value));
 
 export default function WebsiteRegistry(props: {
   token: string;
@@ -172,7 +179,9 @@ export function RegistryWorkspace({
   const [search, setSearch] = useState(""),
     deferredSearch = useDeferredValue(search);
   const [filter, setFilter] = useState("all"),
-    [selectedId, setSelectedId] = useState<string | null>(null),
+    [selectedId, setSelectedId] = useState<string | null>(() =>
+      new URLSearchParams(location.search).get("record"),
+    ),
     [editing, setEditing] = useState(false),
     [creating, setCreating] = useState(false);
   const [dirty, setDirty] = useState(false),
@@ -188,8 +197,8 @@ export function RegistryWorkspace({
   const rows = records ?? [],
     active = rows.filter((r) => !r.archived);
   const due = (r: RegistryRecord) =>
-    [r.renewalDate, nextSubscriptionDate(r.launchDate)].some((date) => {
-      const days = renewalDays(date);
+    registryDeadlines(r).some((item) => {
+      const days = renewalDays(item.due);
       return days !== null && days <= 30;
     });
   const shown = rows
@@ -199,9 +208,19 @@ export function RegistryWorkspace({
         ? r.needsReview
         : filter === "due"
           ? due(r)
-          : filter === "pinned"
-            ? r.pinned
-            : true,
+          : filter === "apps"
+            ? r.operations?.platforms.some(
+                (p) => p === "ios" || p === "android",
+              )
+            : filter === "tasks"
+              ? r.operations?.tasks.some((t) => !t.done)
+              : filter === "missing"
+                ? missingProjectData(r).length > 0
+                : filter === "web"
+                  ? r.operations?.platforms.includes("web")
+                  : filter === "pinned"
+                    ? r.pinned
+                    : true,
     )
     .filter((r) => registrySearch(r, deferredSearch))
     .sort(
@@ -343,10 +362,10 @@ export function RegistryWorkspace({
         <div>
           <div className="registry-title-row">
             <LockKeyhole size={26} strokeWidth={1.6} aria-hidden="true" />
-            <h2 id="registry-title">سجل المواقع</h2>
+            <h2 id="registry-title">سجل المواقع والتطبيقات</h2>
             <span className="registry-private">خاص بالإدارة</span>
           </div>
-          <p>مرجعك للمواقع والحسابات والاستضافة والتجديدات، في مكان واحد.</p>
+          <p>تابع الإصدارات وحسابات الخدمات والمواعيد وتسليم المشاريع.</p>
         </div>
         <button
           className="registry-button registry-primary"
@@ -354,12 +373,12 @@ export function RegistryWorkspace({
           onClick={newRecord}
           disabled={busy}
         >
-          <Plus size={19} aria-hidden="true" /> إضافة موقع
+          <Plus size={19} aria-hidden="true" /> إضافة موقع أو تطبيق
         </button>
       </div>
       <div className="registry-summary">
         <span>
-          <strong>{records === undefined ? "—" : active.length}</strong> موقع
+          <strong>{records === undefined ? "—" : active.length}</strong> مشروع
           مسجّل
         </span>
         <span>
@@ -375,7 +394,7 @@ export function RegistryWorkspace({
           <strong>
             {records === undefined ? "—" : active.filter(due).length}
           </strong>{" "}
-          تجديد خلال 30 يومًا أو متأخر
+          مشروع له موعد خلال 30 يومًا أو متأخر
         </span>
       </div>
       <div className="registry-tools">
@@ -483,10 +502,14 @@ export function RegistryWorkspace({
         aria-label="تصفية سجل المواقع"
       >
         {[
-          { id: "all", label: "كل المواقع" },
+          { id: "all", label: "الكل" },
+          { id: "web", label: "المواقع" },
+          { id: "apps", label: "التطبيقات" },
+          { id: "missing", label: "بيانات ناقصة" },
+          { id: "tasks", label: "مهام مفتوحة" },
           { id: "pinned", label: "المثبتة" },
           { id: "review", label: "تحتاج مراجعة" },
-          { id: "due", label: "التجديدات" },
+          { id: "due", label: "مواعيد قريبة ومتأخرة" },
           { id: "archived", label: "الأرشيف" },
         ].map((f) => (
           <button
@@ -528,7 +551,13 @@ export function RegistryWorkspace({
                     {r.pinned && <Pin size={13} aria-label="مثبت" />}
                   </span>
                   <span className="registry-row-domain" dir="auto">
-                    {r.domain || r.siteUrl || "رابط الموقع لم يُضف بعد"}
+                    {r.domain ||
+                      r.siteUrl ||
+                      r.operations?.platforms
+                        .map((p) => labelFor(platforms, p))
+                        .join(" / ") ||
+                      r.client ||
+                      "بدون رابط"}
                   </span>
                   <span className="registry-row-providers">
                     {r.services.length
@@ -548,7 +577,7 @@ export function RegistryWorkspace({
                       <span className="registry-review-tag">تحتاج مراجعة</span>
                     )}
                     {due(r) && (
-                      <span className="registry-renewal-tag">تجديد مسجّل</span>
+                      <span className="registry-renewal-tag">موعد مستحق</span>
                     )}
                   </span>
                 </span>
@@ -558,16 +587,16 @@ export function RegistryWorkspace({
             <div className="registry-list-empty">
               <Globe2 size={32} strokeWidth={1.3} aria-hidden="true" />
               <h3>
-                {rows.length ? "لا توجد نتائج مطابقة." : "ابدأ بأول موقع."}
+                {rows.length ? "لا توجد نتائج مطابقة." : "ابدأ بأول مشروع."}
               </h3>
               <p>
                 {rows.length
                   ? "جرّب اسمًا أو حسابًا آخر، أو غيّر التصفية."
-                  : "أضف موقعًا، أو اجلب مشاريع معرض الأعمال وأكمل بياناتها."}
+                  : "أضف موقعًا أو تطبيقًا، أو اجلب مشاريع معرض الأعمال وأكمل بياناتها."}
               </p>
               {!rows.length && (
                 <button className="registry-button" onClick={newRecord}>
-                  إضافة موقع
+                  إضافة مشروع
                 </button>
               )}
             </div>
@@ -588,10 +617,14 @@ export function RegistryWorkspace({
                     creating ? undefined : editingSnapshot,
                   );
                   setSelectedId(id);
+                  setFilter(
+                    selected?.archived && !creating ? "archived" : "all",
+                  );
+                  setSearch("");
                   setCreating(false);
                   setEditing(false);
                   setDirty(false);
-                  setNotice("تم حفظ بيانات الموقع.");
+                  setNotice("تم حفظ بيانات المشروع.");
                 })
               }
             />
@@ -621,16 +654,16 @@ export function RegistryWorkspace({
               <div className="registry-welcome-mark">
                 <LockKeyhole size={42} strokeWidth={1.2} aria-hidden="true" />
               </div>
-              <h3>تفاصيل موقعك، وقت ما تحتاجها.</h3>
+              <h3>تفاصيل المشروع</h3>
               <p>
-                اختر موقعًا من القائمة لتجد روابطه، حساباته، وملاحظاته. هذه
+                اختر مشروعًا من القائمة لتجد روابطه وحساباته ومهامه. هذه
                 البيانات منفصلة عن معرض الأعمال العام.
               </p>
               <button
                 className="registry-button registry-primary"
                 onClick={newRecord}
               >
-                <Plus size={18} aria-hidden="true" /> إضافة موقع جديد
+                <Plus size={18} aria-hidden="true" /> إضافة مشروع جديد
               </button>
             </div>
           )}
@@ -734,6 +767,7 @@ function RegistryDetails({
     return () => clearTimeout(timer);
   }, [reveal]);
   const days = renewalDays(row.renewalDate);
+  const missing = missingProjectData(row);
   const subscriptionDate = nextSubscriptionDate(row.launchDate);
   const subscriptionDays = renewalDays(subscriptionDate);
   useEffect(() => {
@@ -767,6 +801,13 @@ function RegistryDetails({
           <span className="registry-review-tag">تحتاج مراجعة</span>
         )}
       </div>
+      {missing.length > 0 && (
+        <div className="op-missing">
+          <strong>بيانات يمكن استكمالها</strong>
+          <p>{missing.join("، ")}</p>
+        </div>
+      )}
+      {row.operations && <OperationsDetails value={row.operations} />}
       <section className="registry-detail-section">
         <h4>
           <Globe2 size={18} aria-hidden="true" /> الموقع والدومين
@@ -1015,7 +1056,12 @@ function RegistryEditor({
         value={form[key] ?? ""}
         onChange={(e) => set(key, e.target.value)}
         dir={
-          type === "url" || key === "domain" || key === "localPath" || type === "date" ? "ltr" : "auto"
+          type === "url" ||
+          key === "domain" ||
+          key === "localPath" ||
+          type === "date"
+            ? "ltr"
+            : "auto"
         }
         autoComplete="off"
         spellCheck={false}
@@ -1027,7 +1073,7 @@ function RegistryEditor({
     <form className="registry-editor" onSubmit={submit}>
       <div className="registry-detail-heading">
         <div>
-          <h3>{initial ? "تعديل بيانات الموقع" : "موقع جديد في سجلك"}</h3>
+          <h3>{initial ? "تعديل بيانات المشروع" : "إضافة موقع أو تطبيق"}</h3>
           <p>ابدأ بالاسم، وأكمل بقية البيانات عندما تتوفر.</p>
         </div>
         <button
@@ -1041,7 +1087,7 @@ function RegistryEditor({
         </button>
       </div>
       <fieldset>
-        <legend>بيانات الموقع</legend>
+        <legend>بيانات المشروع</legend>
         <div className="registry-form-grid">
           {textField(
             "name",
@@ -1052,7 +1098,7 @@ function RegistryEditor({
           {textField("client", "العميل أو صاحب المشروع", "text", "اختياري…")}
           {textField("siteUrl", "رابط الموقع", "url", "https://example.com")}
           <div className="registry-field">
-            <label htmlFor="registry-status">حالة الموقع</label>
+            <label htmlFor="registry-status">حالة المشروع</label>
             <select
               id="registry-status"
               name="status"
@@ -1083,6 +1129,10 @@ function RegistryEditor({
           </div>
         </div>
       </fieldset>
+      <OperationsEditor
+        value={form.operations}
+        onChange={(next) => set("operations", next)}
+      />
       <fieldset>
         <legend>الدومين والتجديد</legend>
         <div className="registry-form-grid">
@@ -1094,7 +1144,11 @@ function RegistryEditor({
             "Cloudflare، Q Host…",
           )}
           {textField("renewalDate", "تاريخ التجديد المسجّل", "date")}
-          {textField("launchDate", "تاريخ النشر (بداية الاشتراك السنوي)", "date")}
+          {textField(
+            "launchDate",
+            "تاريخ النشر (بداية الاشتراك السنوي)",
+            "date",
+          )}
         </div>
       </fieldset>
       <fieldset>
@@ -1279,7 +1333,7 @@ function RegistryEditor({
           ) : (
             <Check size={18} aria-hidden="true" />
           )}
-          {busy ? "جارٍ الحفظ…" : "حفظ بيانات الموقع"}
+          {busy ? "جارٍ الحفظ…" : "حفظ بيانات المشروع"}
         </button>
         <button
           className="registry-button"

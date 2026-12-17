@@ -1,0 +1,144 @@
+.registry .op-platforms,
+.registry .op-line,
+.op-line label,
+.registry .op-check,
+.op-line b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.registry .op-platforms :is(button, span) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 18px;
+  border: 1px solid var(--r-line);
+  border-radius: 10px;
+  color: var(--maroon);
+  font-weight: 700;
+}
+.registry .op-platforms button {
+  min-height: 44px;
+  flex: 1;
+}
+.registry .op-platforms button[aria-pressed="true"],
+.op-details .op-platforms span {
+  background: var(--maroon);
+  color: var(--paper);
+  border-color: var(--maroon);
+}
+.op-edit > p,
+.op-edit details p,
+.op-line p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 9px 0 16px;
+}
+.op-edit h4,
+.op-details h4 {
+  color: var(--maroon-dark);
+  font-weight: 700;
+  margin-block: 18px 10px;
+}
+.registry .op-edit details,
+.op-details details {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.op-edit summary,
+.op-details summary {
+  padding: 14px 0;
+  cursor: pointer;
+  color: var(--maroon);
+  font-weight: 700;
+}
+.op-task {
+  padding: 16px;
+  background: var(--cream);
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.registry .op-line {
+  justify-content: space-between;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.registry .op-line button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--maroon);
+}
+.registry .op-check,
+.op-task .op-line label {
+  min-height: 44px;
+  cursor: pointer;
+}
+.op-edit input[type="checkbox"] {
+  accent-color: var(--maroon);
+  width: 20px;
+  height: 20px;
+}
+.op-details progress {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+  height: 14px;
+  accent-color: var(--maroon);
+}
+.op-details progress::-webkit-progress-bar {
+  background: #ece2d6;
+}
+.op-details progress::-webkit-progress-value {
+  background: #7a1630;
+}
+.op-details dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0 16px;
+}
+.op-details dl > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.op-missing {
+  padding: 14px 16px;
+  border-inline-start: 3px solid #b58a48;
+  background: #fcf3e4;
+  color: #69441d;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+.op-missing p {
+  margin: 4px 0 0;
+  line-height: 1.9;
+}
+.op-line .op-soon {
+  font-weight: 700;
+  color: #844314;
+  background: #f9ecd6;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+.op-line b {
+  font-size: 14px;
+  color: var(--maroon);
+}
+.op-line p {
+  margin: 0;
+}
+@media (max-width: 540px) {
+  .registry .op-platforms {
+    gap: 6px;
+  }
+  .registry .op-platforms button {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}

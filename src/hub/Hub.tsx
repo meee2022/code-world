@@ -559,6 +559,16 @@ function Renewals({ token, data }: Props) {
             <div className="hub-line hub-due" data-urgent={left <= 30} key={i}>
               <strong>{row.name}</strong>
               <time dir="ltr">{row.due}</time>
+              {"registryId" in row && (
+                <a
+                  href={
+                    "/admin?section=registry&record=" +
+                    encodeURIComponent(String(row.registryId))
+                  }
+                >
+                  فتح السجل
+                </a>
+              )}
               <b>
                 {left < 0
                   ? "متأخر " + -left + " يوم"

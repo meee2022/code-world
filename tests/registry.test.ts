@@ -5,10 +5,12 @@ import type { Id } from "../convex/_generated/dataModel";
 import { hash } from "../convex/security";
 import { api } from "../convex/_generated/api";
 import { registryApi } from "../src/admin/registryApi";
+import type { Operations } from "../shared/operations";
 import {
   emptyRegistryInput,
   registryInput,
   registrySearch,
+  missingProjectData,
   type RegistryRecord,
 } from "../shared/siteRegistry";
 import { parseRegistryBackup, registryBackup } from "../shared/registryBackup";
@@ -53,6 +55,145 @@ const sample = () => ({
 });
 
 describe("private website registry", () => {
+  it("flags missing details by selected platform without blocking legacy records", () => {
+    expect(missingProjectData(sample())).toContain("المنصة");
+    const missing = missingProjectData({
+      ...sample(),
+      status: "live",
+      operations: {
+        platforms: ["ios"],
+        checked: [],
+        tasks: [],
+        fields: { iosId: "qa.test.app" },
+      },
+    });
+    expect(missing).toContain("App Store");
+    expect(missing).not.toContain("Google Play");
+    expect(missing).not.toContain("Bundle ID");
+  });
+  it("keeps release data private and preserves it through edit, backup and restore", async () => {
+    const t = setup(),
+      token = await login(t);
+    const operations = {
+      platforms: ["web", "ios", "android"],
+      fields: {
+        version: "2.1",
+        iosId: "qa.test.app",
+        androidUrl: "https://example.org/listing",
+      },
+      checked: ["testing"],
+      tasks: [
+        {
+          title: "تجديد الاستضافة",
+          owner: "مسؤول تجريبي",
+          due: "2027-10-10",
+          kind: "hosting",
+          done: false,
+        },
+        {
+          title: "مهمة منتهية",
+          owner: "",
+          due: "2027-03-15",
+          kind: "support",
+          done: true,
+        },
+      ],
+    };
+    const id = await t.mutation(registryApi.create, {
+      token,
+      ...sample(),
+      operations,
+      launchDate: "2024-04-20",
+      renewalDate: "2027-03-03",
+    });
+    const rows = await t.query(registryApi.list, { token });
+    expect(registrySearch(rows[0], "qa.test.app")).toBe(true);
+    expect(registrySearch(rows[0], "تجديد الاستضافة")).toBe(true);
+    const restored = parseRegistryBackup(
+      JSON.parse(JSON.stringify(registryBackup(rows))),
+    );
+    expect(restored[0].operations).toEqual(operations);
+    const copy = setup(),
+      other = await login(copy);
+    await copy.mutation(registryApi.importRecords, {
+      token: other,
+      records: restored,
+    });
+    expect(
+      (await copy.query(registryApi.list, { token: other }))[0].operations,
+    ).toEqual(operations);
+    expect(JSON.stringify(await t.query(api.projects.list, {}))).not.toContain(
+      "qa.test.app",
+    );
+    const agenda = await t.query(api.studio.overview, { token });
+    expect(agenda.sites).toHaveLength(3);
+    expect(
+      agenda.sites.some(
+        (r) => r.registryId === id && r.name.includes("تجديد الاستضافة"),
+      ),
+    ).toBe(true);
+    expect(agenda.sites.some((r) => r.name.includes("الاشتراك السنوي"))).toBe(
+      true,
+    );
+    await t.mutation(registryApi.update, {
+      token,
+      id,
+      revision: 1,
+      ...registryInput(rows[0]),
+      operations: {
+        ...operations,
+        tasks: operations.tasks.map((t) => ({ ...t, done: true })),
+      },
+    });
+    expect((await t.query(api.studio.overview, { token })).sites).toHaveLength(
+      2,
+    );
+    await t.mutation(registryApi.setArchived, {
+      token,
+      id,
+      revision: 2,
+      archived: true,
+    });
+    expect((await t.query(api.studio.overview, { token })).sites).toHaveLength(
+      0,
+    );
+  });
+  it("rejects invalid platform, date and unsafe links", async () => {
+    const t = setup(),
+      token = await login(t);
+    const invalid: Partial<Operations>[] = [
+      { platforms: ["fake"] },
+      { fields: { apiUrl: "javascript:alert(1)" } },
+      { fields: { adminUrl: "https://test.example/?token=demo" } },
+      {
+        tasks: [
+          {
+            title: "تسليم",
+            owner: "",
+            due: "2027-02-31",
+            kind: "release",
+            done: false,
+          },
+        ],
+      },
+    ];
+    for (const patch of invalid) {
+      await expect(
+        t.mutation(registryApi.create, {
+          token,
+          ...sample(),
+          operations: {
+            platforms: [],
+            fields: {},
+            checked: [],
+            tasks: [],
+            ...patch,
+          },
+        }),
+      ).rejects.toThrow();
+    }
+    expect(await t.query(registryApi.list, { token })).toHaveLength(0);
+  });
   it("rejects anonymous reads, writes, imports and project imports", async () => {
     const t = setup(),
       token = await login(t),

@@ -1423,7 +1423,7 @@ export default function Admin() {
     { id: "documents", label: "الفواتير وعروض الأسعار", icon: Icons.content },
     {
       id: "registry",
-      label: "سجل المواقع",
+      label: "المواقع والتطبيقات",
       icon: <LockKeyhole className="w-5 h-5" aria-hidden="true" />,
     },
     { id: "settings", label: "الإعدادات", icon: Icons.settings },
