@@ -1,0 +1,95 @@
+.ops-panel {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.ops-panel h3,
+.ops-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ops-panel h3 {
+  color: var(--maroon-dark);
+  font-size: 21px;
+  font-weight: 800;
+}
+.ops-panel h3 svg {
+  color: var(--gold-ink);
+}
+.ops-panel p,
+.ops-panel small {
+  display: block;
+  color: var(--muted);
+  font-size: 15px;
+  margin: 8px 0;
+}
+.ops-panel small {
+  font-size: 13px;
+  margin: 3px 0;
+}
+.ops-result {
+  justify-content: space-between;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.ops-panel [data-state] {
+  display: inline-block;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #175842;
+  background: #e1f2e9;
+}
+.ops-panel [data-state="wait"] {
+  color: #754209;
+  background: #fbebd4;
+}
+.ops-panel [data-state="bad"] {
+  color: #922641;
+  background: #f9e6ed;
+}
+.ops-panel label {
+  display: block;
+  font-weight: 700;
+  margin: 12px 0;
+}
+.ops-panel :is(input, select) {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--admin-input-line);
+  background: white;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.ops-panel summary,
+.ops-panel a {
+  display: block;
+  cursor: pointer;
+  padding-block: 10px;
+  font-weight: 700;
+  color: var(--maroon);
+  min-height: 44px;
+}
+.ops-panel summary {
+  display: list-item;
+}
+.ops-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@container (max-width:800px) {
+  .ops-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -4,6 +4,12 @@ import {operations} from "../shared/operationSchema";
 
 import {leadFields,topic,eventType} from "../shared/work";
 export default defineSchema({
+  opsChecks: defineTable({
+    host:v.string(), at:v.number(), code:v.number(), ms:v.number(), failures:v.number(), down:v.boolean(),
+  }).index("host",["host"]),
+  opsHistory: defineTable({
+    at:v.number(), type:v.string(), subject:v.string(), ok:v.boolean(), detail:v.string(),
+  }).index("at",["at"]).index("type",["type","at"]),
  studioContent:defineTable({topic,json:v.string(),revision:v.number()}).index("topic",["topic"]),
  studioLeads:defineTable({...leadFields,updated:v.number(),access:v.optional(v.string()),expires:v.optional(v.number())}).index("access",["access"]).index("source",["source"]),
  studioRenewals:defineTable({name:v.string(),due:v.string()}),

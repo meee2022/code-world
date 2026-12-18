@@ -10,7 +10,9 @@
 
 import type * as adminAuth from "../adminAuth.js";
 import type * as contact from "../contact.js";
+import type * as crons from "../crons.js";
 import type * as documents from "../documents.js";
+import type * as ops from "../ops.js";
 import type * as projects from "../projects.js";
 import type * as security from "../security.js";
 import type * as seed from "../seed.js";
@@ -27,7 +29,9 @@ import type {
 declare const fullApi: ApiFromModules<{
   adminAuth: typeof adminAuth;
   contact: typeof contact;
+  crons: typeof crons;
   documents: typeof documents;
+  ops: typeof ops;
   projects: typeof projects;
   security: typeof security;
   seed: typeof seed;

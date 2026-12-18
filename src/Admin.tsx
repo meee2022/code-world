@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../convex/_generated/api";
 import DocumentsPanel from "./admin/DocumentsPanel";
 import WebsiteRegistry from "./admin/WebsiteRegistry";
+import OperationsPanel from "./admin/OperationsPanel";
 import { useSearchParams } from "react-router-dom";
 import {
   Eye,
@@ -22,6 +23,7 @@ import {
   Bell,
   MessageCircle,
   ArrowLeft,
+  Activity,
 } from "lucide-react";
 import { ConvexError } from "convex/values";
 import "./admin/admin.css";
@@ -1317,6 +1319,7 @@ export default function Admin() {
     "messages",
     "documents",
     "registry",
+    "operations",
     "settings",
   ].includes(adminSearch.get("section") ?? "")
     ? adminSearch.get("section")!
@@ -1425,6 +1428,11 @@ export default function Admin() {
       id: "registry",
       label: "المواقع والتطبيقات",
       icon: <LockKeyhole className="w-5 h-5" aria-hidden="true" />,
+    },
+    {
+      id: "operations",
+      label: "التشغيل والتنبيهات",
+      icon: <Activity size={20} />,
     },
     { id: "settings", label: "الإعدادات", icon: Icons.settings },
   ];
@@ -1742,6 +1750,7 @@ export default function Admin() {
             </section>
           )}
           {activeNav === "settings" && <SettingsPanel token={adminToken} />}
+          {activeNav === "operations" && <OperationsPanel token={adminToken} />}
           {activeNav === "projects" && <ProjectsPanel token={adminToken} />}
           {activeNav === "documents" && <DocumentsPanel token={adminToken} />}
           {activeNav === "registry" && (

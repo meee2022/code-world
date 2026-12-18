@@ -1,0 +1,60 @@
+# Copy to .github/workflows/codeworld-release.yml on the app repository's main branch.
+name: Code World internal release
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        required: true
+        options: [android, ios]
+      tag:
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: internal-${{ inputs.platform }}
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    environment: internal-testing
+    runs-on: ${{ inputs.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: gem install fastlane --no-document
+      - name: Fetch signed build from this repository
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          ARTIFACT: ${{ inputs.platform == 'ios' && 'app.ipa' || 'app.aab' }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9_-]+)?$ ]]
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ARTIFACT"
+      - name: Google Play internal track
+        if: inputs.platform == 'android'
+        env:
+          STORE_KEY: ${{ secrets.GOOGLE_PLAY_JSON }}
+          PACKAGE: ${{ vars.ANDROID_PACKAGE }}
+        run: |
+          set -eu
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/google.json"' EXIT
+          printf '%s' "$STORE_KEY" > "$RUNNER_TEMP/google.json"
+          fastlane run upload_to_play_store aab:app.aab track:internal package_name:"$PACKAGE" json_key:"$RUNNER_TEMP/google.json" skip_upload_metadata:true skip_upload_images:true skip_upload_screenshots:true skip_upload_changelogs:true
+      - name: TestFlight
+        if: inputs.platform == 'ios'
+        env:
+          STORE_KEY: ${{ secrets.APP_STORE_CONNECT_JSON }}
+          BUNDLE: ${{ vars.IOS_BUNDLE }}
+        run: |
+          set -eu
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/apple.json"' EXIT
+          printf '%s' "$STORE_KEY" > "$RUNNER_TEMP/apple.json"
+          fastlane run upload_to_testflight ipa:app.ipa app_identifier:"$BUNDLE" api_key_path:"$RUNNER_TEMP/apple.json" skip_waiting_for_build_processing:true distribute_external:false
