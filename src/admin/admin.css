@@ -899,6 +899,32 @@
   color: var(--maroon-dark);
   overflow-wrap: anywhere;
 }
+.admin-theme .admin-site-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--admin-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.admin-theme .admin-site-link:hover {
+  background: var(--maroon-dark);
+}
+.admin-theme .admin-site-link:focus-visible,
+.registry-site-select:focus-visible {
+  outline: 2px solid #80602d;
+  outline-offset: -3px;
+}
+.admin-project-card .admin-site-link {
+  margin-bottom: 10px;
+}
 .admin-project-card button:first-child {
   color: var(--maroon);
   background: var(--cream);

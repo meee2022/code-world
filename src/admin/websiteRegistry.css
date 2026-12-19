@@ -251,6 +251,30 @@
 }
 .registry-site-row {
   width: 100%;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #e4dcd3;
+  transition: background-color 0.18s;
+}
+.registry-site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-theme .registry-site-row .admin-site-link {
+  margin-inline-end: 12px;
+  padding-inline: 8px;
+  font-size: 12px;
+  gap: 4px;
+}
+.registry-site-row:has(.admin-site-link) .registry-site-select {
+  padding-inline: 12px 8px;
+  gap: 8px;
+}
+.registry-site-select {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
   padding: 20px 17px;
   display: flex;
   gap: 13px;
@@ -259,8 +283,7 @@
   background: transparent;
   color: inherit;
   border: 0;
-  border-bottom: 1px solid #e4dcd3;
-  transition: background-color 0.18s;
+  cursor: pointer;
 }
 .registry-site-row:last-child {
   border-bottom: 0;
@@ -431,6 +454,7 @@
 }
 .registry-detail-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: start;
   gap: 20px;
@@ -859,7 +883,7 @@
     position: static;
     max-height: 360px;
   }
-  .registry-site-row {
+  .registry-site-select {
     padding: 17px;
   }
   .registry-row-providers {

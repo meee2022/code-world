@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "../convex/_generated/api";
 import DocumentsPanel from "./admin/DocumentsPanel";
 import WebsiteRegistry from "./admin/WebsiteRegistry";
+import { SiteLink, resolveSiteUrl } from "./admin/SiteLink";
 import OperationsPanel from "./admin/OperationsPanel";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -1115,6 +1116,7 @@ function ProjectsPanel({ token }: { token: string }) {
               <p className="text-xs text-[var(--admin-muted)] line-clamp-2 mb-3">
                 {p.descriptionAr}
               </p>
+              <SiteLink name={p.titleAr} href={resolveSiteUrl(p.liveUrl)} />
               <div className="flex gap-2">
                 <button
                   onClick={() => startEdit(p)}

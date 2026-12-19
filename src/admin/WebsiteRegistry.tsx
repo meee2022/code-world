@@ -34,6 +34,7 @@ import {
   GitBranch,
 } from "lucide-react";
 import { registryApi } from "./registryApi";
+import { SiteLink, resolveSiteUrl } from "./SiteLink";
 import type { Id } from "../../convex/_generated/dataModel";
 import {
   emptyRegistryInput,
@@ -535,53 +536,63 @@ export function RegistryWorkspace({
             </div>
           ) : shown.length ? (
             shown.map((r) => (
-              <button
-                type="button"
+              <div
                 className={`registry-site-row ${selectedId === r._id && !creating ? "is-selected" : ""}`}
-                aria-pressed={selectedId === r._id && !creating}
                 key={r._id}
-                onClick={() => select(r._id)}
               >
-                <span className="registry-row-icon">
-                  <Globe2 size={21} strokeWidth={1.5} aria-hidden="true" />
-                </span>
-                <span className="registry-row-content">
-                  <span className="registry-row-name">
-                    {r.name}
-                    {r.pinned && <Pin size={13} aria-label="مثبت" />}
+                <button
+                  type="button"
+                  className="registry-site-select"
+                  aria-pressed={selectedId === r._id && !creating}
+                  onClick={() => select(r._id)}
+                >
+                  <span className="registry-row-icon">
+                    <Globe2 size={21} strokeWidth={1.5} aria-hidden="true" />
                   </span>
-                  <span className="registry-row-domain" dir="auto">
-                    {r.domain ||
-                      r.siteUrl ||
-                      r.operations?.platforms
-                        .map((p) => labelFor(platforms, p))
-                        .join(" / ") ||
-                      r.client ||
-                      "بدون رابط"}
-                  </span>
-                  <span className="registry-row-providers">
-                    {r.services.length
-                      ? r.services
-                          .map((s) => s.provider)
-                          .filter((s, i, a) => a.indexOf(s) === i)
-                          .join(" / ")
-                      : "حسابات الخدمات لم تُضف بعد"}
-                  </span>
-                  <span className="registry-row-badges">
-                    <span
-                      className={`registry-status registry-status-${r.status}`}
-                    >
-                      {REGISTRY_STATUSES[r.status]}
+                  <span className="registry-row-content">
+                    <span className="registry-row-name">
+                      {r.name}
+                      {r.pinned && <Pin size={13} aria-label="مثبت" />}
                     </span>
-                    {r.needsReview && (
-                      <span className="registry-review-tag">تحتاج مراجعة</span>
-                    )}
-                    {due(r) && (
-                      <span className="registry-renewal-tag">موعد مستحق</span>
-                    )}
+                    <span className="registry-row-domain" dir="auto">
+                      {r.domain ||
+                        r.siteUrl ||
+                        r.operations?.platforms
+                          .map((p) => labelFor(platforms, p))
+                          .join(" / ") ||
+                        r.client ||
+                        "بدون رابط"}
+                    </span>
+                    <span className="registry-row-providers">
+                      {r.services.length
+                        ? r.services
+                            .map((s) => s.provider)
+                            .filter((s, i, a) => a.indexOf(s) === i)
+                            .join(" / ")
+                        : "حسابات الخدمات لم تُضف بعد"}
+                    </span>
+                    <span className="registry-row-badges">
+                      <span
+                        className={`registry-status registry-status-${r.status}`}
+                      >
+                        {REGISTRY_STATUSES[r.status]}
+                      </span>
+                      {r.needsReview && (
+                        <span className="registry-review-tag">
+                          تحتاج مراجعة
+                        </span>
+                      )}
+                      {due(r) && (
+                        <span className="registry-renewal-tag">موعد مستحق</span>
+                      )}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+                <SiteLink
+                  name={r.name}
+                  href={resolveSiteUrl(r.siteUrl, r.domain)}
+                />
+              </div>
             ))
           ) : (
             <div className="registry-list-empty">
@@ -768,6 +779,7 @@ function RegistryDetails({
   }, [reveal]);
   const days = renewalDays(row.renewalDate);
   const missing = missingProjectData(row);
+  const siteHref = resolveSiteUrl(row.siteUrl, row.domain);
   const subscriptionDate = nextSubscriptionDate(row.launchDate);
   const subscriptionDays = renewalDays(subscriptionDate);
   useEffect(() => {
@@ -784,13 +796,16 @@ function RegistryDetails({
           <h3>{row.name}</h3>
           <p>{row.client || "اسم العميل لم يُضف بعد"}</p>
         </div>
-        <button
-          className="registry-button registry-edit"
-          onClick={onEdit}
-          disabled={busy}
-        >
-          <Pencil size={16} aria-hidden="true" /> تعديل
-        </button>
+        <div className="registry-site-actions">
+          <SiteLink name={row.name} href={siteHref} />
+          <button
+            className="registry-button registry-edit"
+            onClick={onEdit}
+            disabled={busy}
+          >
+            <Pencil size={16} aria-hidden="true" /> تعديل
+          </button>
+        </div>
       </div>
       <div className="registry-detail-badges">
         <span className={`registry-status registry-status-${row.status}`}>
@@ -813,7 +828,7 @@ function RegistryDetails({
           <Globe2 size={18} aria-hidden="true" /> الموقع والدومين
         </h4>
         <dl>
-          <DetailValue label="رابط الموقع" value={row.siteUrl} url />
+          <DetailValue label="رابط الموقع" value={siteHref ?? ""} url />
           <DetailValue label="الدومين" value={row.domain} />
           <DetailValue label="مزود الدومين" value={row.domainProvider} />
         </dl>
